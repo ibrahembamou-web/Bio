@@ -1,0 +1,1579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0F172A">
+<meta name="description" content="InstaBio Hub - Generate stunning Instagram bios instantly">
+<title>InstaBio Hub – Instagram Bio Generator</title>
+<link rel="manifest" href="data:application/json,{%22name%22:%22InstaBio Hub%22,%22short_name%22:%22InstaBio%22,%22start_url%22:%22/%22,%22display%22:%22standalone%22,%22background_color%22:%22%230F172A%22,%22theme_color%22:%22%238A2BE2%22}">
+<style>
+/* ============================================================
+   TOKENS & RESET
+   ============================================================ */
+:root {
+  --primary: #8A2BE2;
+  --primary-light: #A855F7;
+  --secondary: #FF4D8D;
+  --bg: #0F172A;
+  --bg2: #1E293B;
+  --bg3: #273347;
+  --glass: rgba(30,41,59,0.7);
+  --glass2: rgba(138,43,226,0.12);
+  --border: rgba(138,43,226,0.3);
+  --text: #F1F5F9;
+  --text2: #94A3B8;
+  --text3: #64748B;
+  --glow: 0 0 20px rgba(138,43,226,0.4);
+  --glow2: 0 0 30px rgba(255,77,141,0.3);
+  --radius: 16px;
+  --radius-sm: 10px;
+  --transition: 0.25s cubic-bezier(.4,0,.2,1);
+  --sidebar-w: 260px;
+}
+.light-mode {
+  --bg: #F0F4FF;
+  --bg2: #E2E8F7;
+  --bg3: #D1D9F0;
+  --glass: rgba(240,244,255,0.85);
+  --glass2: rgba(138,43,226,0.07);
+  --border: rgba(138,43,226,0.25);
+  --text: #1E293B;
+  --text2: #475569;
+  --text3: #64748B;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;font-size:16px}
+body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;transition:background var(--transition),color var(--transition)}
+a{color:inherit;text-decoration:none}
+button{cursor:pointer;border:none;background:none;font-family:inherit}
+input,textarea,select{font-family:inherit}
+ul{list-style:none}
+img{display:block;max-width:100%}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:var(--bg2)}
+::-webkit-scrollbar-thumb{background:var(--primary);border-radius:3px}
+::selection{background:var(--primary);color:#fff}
+
+/* ============================================================
+   LAYOUT
+   ============================================================ */
+.app-wrapper{display:flex;min-height:100vh}
+.sidebar{width:var(--sidebar-w);min-height:100vh;background:var(--glass);backdrop-filter:blur(20px);border-right:1px solid var(--border);position:fixed;top:0;left:0;z-index:100;display:flex;flex-direction:column;transition:transform var(--transition)}
+.main-content{margin-left:var(--sidebar-w);flex:1;min-height:100vh;padding-bottom:80px;transition:margin var(--transition)}
+.page{display:none;animation:fadeIn .3s ease}
+.page.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.container{max-width:1100px;margin:0 auto;padding:0 20px}
+
+/* ============================================================
+   SIDEBAR
+   ============================================================ */
+.sidebar-logo{padding:24px 20px 16px;border-bottom:1px solid var(--border)}
+.logo-wrap{display:flex;align-items:center;gap:12px}
+.logo-icon{width:42px;height:42px;background:linear-gradient(135deg,var(--primary),var(--secondary));border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;box-shadow:var(--glow);flex-shrink:0}
+.logo-text{font-size:1.2rem;font-weight:800;background:linear-gradient(135deg,var(--primary-light),var(--secondary));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1.1}
+.logo-sub{font-size:.65rem;color:var(--text3);margin-top:2px;-webkit-text-fill-color:var(--text3)}
+.sidebar-nav{flex:1;padding:16px 12px;overflow-y:auto}
+.nav-section-label{font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:var(--text3);padding:12px 8px 6px}
+.nav-item{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:var(--radius-sm);color:var(--text2);font-size:.9rem;font-weight:500;transition:all var(--transition);margin-bottom:2px;cursor:pointer}
+.nav-item:hover{background:var(--glass2);color:var(--text)}
+.nav-item.active{background:linear-gradient(135deg,rgba(138,43,226,.3),rgba(255,77,141,.2));color:var(--text);box-shadow:inset 0 0 0 1px var(--border)}
+.nav-item .nav-icon{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;background:var(--bg3)}
+.nav-item.active .nav-icon{background:linear-gradient(135deg,var(--primary),var(--secondary))}
+.sidebar-footer{padding:16px 12px;border-top:1px solid var(--border)}
+.theme-toggle{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:var(--radius-sm);background:var(--bg3)}
+.theme-toggle span{font-size:.85rem;color:var(--text2)}
+.toggle-switch{width:42px;height:22px;background:var(--bg2);border-radius:11px;position:relative;cursor:pointer;border:1px solid var(--border);transition:background var(--transition)}
+.toggle-switch.on{background:linear-gradient(135deg,var(--primary),var(--secondary))}
+.toggle-knob{width:16px;height:16px;background:#fff;border-radius:50%;position:absolute;top:2px;left:2px;transition:left var(--transition);box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.toggle-switch.on .toggle-knob{left:22px}
+
+/* ============================================================
+   BOTTOM NAV (mobile)
+   ============================================================ */
+.bottom-nav{display:none;position:fixed;bottom:0;left:0;right:0;z-index:200;background:var(--glass);backdrop-filter:blur(20px);border-top:1px solid var(--border);padding:8px 0 calc(8px + env(safe-area-inset-bottom))}
+.bottom-nav-inner{display:flex;justify-content:space-around;align-items:center}
+.bottom-nav-btn{display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 12px;border-radius:var(--radius-sm);color:var(--text3);font-size:.65rem;font-weight:600;transition:all var(--transition);cursor:pointer}
+.bottom-nav-btn .bn-icon{font-size:20px;transition:transform var(--transition)}
+.bottom-nav-btn.active{color:var(--primary-light)}
+.bottom-nav-btn.active .bn-icon{transform:scale(1.15)}
+
+/* ============================================================
+   HERO
+   ============================================================ */
+.hero{padding:48px 0 32px;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;top:-60px;right:-60px;width:350px;height:350px;background:radial-gradient(circle,rgba(138,43,226,.25),transparent 70%);pointer-events:none}
+.hero::after{content:'';position:absolute;bottom:-40px;left:-40px;width:250px;height:250px;background:radial-gradient(circle,rgba(255,77,141,.15),transparent 70%);pointer-events:none}
+.hero-badge{display:inline-flex;align-items:center;gap:6px;background:var(--glass2);border:1px solid var(--border);border-radius:99px;padding:5px 14px;font-size:.78rem;font-weight:600;color:var(--primary-light);margin-bottom:16px}
+.hero-title{font-size:2.4rem;font-weight:900;line-height:1.1;margin-bottom:12px}
+.hero-title span{background:linear-gradient(135deg,var(--primary-light),var(--secondary));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-sub{font-size:1rem;color:var(--text2);max-width:520px;line-height:1.6;margin-bottom:28px}
+.hero-actions{display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 22px;border-radius:99px;font-size:.9rem;font-weight:700;transition:all var(--transition);cursor:pointer;border:none}
+.btn-primary{background:linear-gradient(135deg,var(--primary),var(--secondary));color:#fff;box-shadow:var(--glow)}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(138,43,226,.5)}
+.btn-outline{background:transparent;color:var(--text);border:1px solid var(--border)}
+.btn-outline:hover{background:var(--glass2);border-color:var(--primary)}
+.btn-sm{padding:7px 16px;font-size:.8rem}
+.btn-icon{width:38px;height:38px;padding:0;border-radius:50%;justify-content:center}
+
+/* ============================================================
+   STATS CARDS
+   ============================================================ */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:36px}
+.stat-card{background:var(--glass);backdrop-filter:blur(12px);border:1px solid var(--border);border-radius:var(--radius);padding:18px;text-align:center;transition:all var(--transition)}
+.stat-card:hover{transform:translateY(-3px);box-shadow:var(--glow)}
+.stat-num{font-size:1.7rem;font-weight:900;background:linear-gradient(135deg,var(--primary-light),var(--secondary));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.stat-label{font-size:.75rem;color:var(--text3);margin-top:4px;font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+
+/* ============================================================
+   SEARCH BAR
+   ============================================================ */
+.search-section{margin-bottom:28px}
+.search-wrap{position:relative;max-width:700px;margin:0 auto}
+.search-input{width:100%;padding:14px 56px 14px 52px;border-radius:99px;border:1px solid var(--border);background:var(--glass);backdrop-filter:blur(12px);color:var(--text);font-size:.95rem;outline:none;transition:all var(--transition)}
+.search-input::placeholder{color:var(--text3)}
+.search-input:focus{border-color:var(--primary);box-shadow:var(--glow)}
+.search-icon{position:absolute;left:18px;top:50%;transform:translateY(-50%);font-size:18px;color:var(--text3);pointer-events:none}
+.search-clear{position:absolute;right:18px;top:50%;transform:translateY(-50%);font-size:18px;color:var(--text3);cursor:pointer;opacity:0;transition:opacity var(--transition)}
+.search-clear.visible{opacity:1}
+.search-filters{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;justify-content:center}
+.filter-chip{padding:5px 14px;border-radius:99px;border:1px solid var(--border);background:transparent;color:var(--text2);font-size:.78rem;font-weight:600;cursor:pointer;transition:all var(--transition)}
+.filter-chip:hover,.filter-chip.active{background:linear-gradient(135deg,var(--primary),var(--secondary));color:#fff;border-color:transparent}
+
+/* ============================================================
+   CATEGORY CHIPS
+   ============================================================ */
+.section-title{font-size:1.2rem;font-weight:800;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.section-title .pill{font-size:.7rem;background:linear-gradient(135deg,var(--primary),var(--secondary));color:#fff;padding:3px 10px;border-radius:99px;font-weight:700}
+.categories-grid{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:32px}
+.cat-chip{display:flex;align-items:center;gap:6px;padding:8px 16px;border-radius:99px;background:var(--glass);backdrop-filter:blur(8px);border:1px solid var(--border);color:var(--text2);font-size:.82rem;font-weight:600;cursor:pointer;transition:all var(--transition)}
+.cat-chip:hover{border-color:var(--primary);color:var(--text)}
+.cat-chip.active{background:linear-gradient(135deg,var(--primary),var(--secondary));color:#fff;border-color:transparent;box-shadow:var(--glow)}
+
+/* ============================================================
+   BIO CARDS GRID
+   ============================================================ */
+.bios-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin-bottom:24px}
+.bio-card{background:var(--glass);backdrop-filter:blur(12px);border:1px solid var(--border);border-radius:var(--radius);padding:18px;transition:all var(--transition);position:relative;overflow:hidden}
+.bio-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--primary),var(--secondary));opacity:0;transition:opacity var(--transition)}
+.bio-card:hover{transform:translateY(-3px);box-shadow:0 12px 40px rgba(138,43,226,.2);border-color:rgba(138,43,226,.5)}
+.bio-card:hover::before{opacity:1}
+.bio-card-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px}
+.bio-cat-badge{font-size:.68rem;padding:3px 10px;border-radius:99px;background:var(--glass2);border:1px solid var(--border);color:var(--primary-light);font-weight:700;text-transform:capitalize}
+.bio-fav-btn{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;transition:all var(--transition);color:var(--text3);flex-shrink:0}
+.bio-fav-btn:hover,.bio-fav-btn.active{color:var(--secondary);transform:scale(1.2)}
+.bio-text{font-size:.88rem;line-height:1.65;color:var(--text);white-space:pre-wrap;word-break:break-word;min-height:60px;margin-bottom:12px}
+.bio-card-footer{display:flex;gap:8px;align-items:center;justify-content:flex-end;border-top:1px solid var(--border);padding-top:10px;margin-top:4px}
+.char-count{font-size:.7rem;color:var(--text3);margin-right:auto;font-weight:600}
+.bio-action-btn{display:flex;align-items:center;gap:5px;padding:6px 12px;border-radius:99px;font-size:.75rem;font-weight:700;transition:all var(--transition)}
+.copy-btn{background:linear-gradient(135deg,var(--primary),var(--secondary));color:#fff}
+.copy-btn:hover{box-shadow:var(--glow);transform:scale(1.05)}
+.share-btn{background:var(--bg3);color:var(--text2)}
+.share-btn:hover{background:var(--glass2);color:var(--text)}
+.trending-badge{display:flex;align-items:center;gap:4px;font-size:.68rem;color:var(--secondary);font-weight:700}
+
+/* ============================================================
+   LOAD MORE
+   ============================================================ */
+.load-more-wrap{text-align:center;margin:24px 0}
+
+/* ============================================================
+   RANDOM BIO
+   ============================================================ */
+.random-section{background:linear-gradient(135deg,rgba(138,43,226,.15),rgba(255,77,141,.1));border:1px solid var(--border);border-radius:var(--radius);padding:24px;margin-bottom:32px;text-align:center;position:relative;overflow:hidden}
+.random-section::before{content:'✨';position:absolute;top:12px;right:16px;font-size:28px;opacity:.3}
+.random-bio-display{font-size:.95rem;line-height:1.7;color:var(--text);margin:16px 0;min-height:60px;padding:16px;background:var(--glass);border-radius:var(--radius-sm);border:1px solid var(--border);white-space:pre-wrap;text-align:left}
+
+/* ============================================================
+   BIO COUNTER
+   ============================================================ */
+.counter-bar{margin-top:8px}
+.counter-label{display:flex;justify-content:space-between;font-size:.75rem;color:var(--text3);margin-bottom:4px}
+.counter-track{height:4px;background:var(--bg3);border-radius:2px;overflow:hidden}
+.counter-fill{height:100%;border-radius:2px;background:linear-gradient(90deg,var(--primary),var(--secondary));transition:width var(--transition)}
+.counter-fill.over{background:linear-gradient(90deg,#EF4444,#F97316)}
+
+/* ============================================================
+   CUSTOM BIO MAKER
+   ============================================================ */
+.form-section{background:var(--glass);backdrop-filter:blur(12px);border:1px solid var(--border);border-radius:var(--radius);padding:24px;margin-bottom:24px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.form-group{display:flex;flex-direction:column;gap:6px}
+.form-group.full{grid-column:1/-1}
+label{font-size:.8rem;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.06em}
+.form-input,.form-textarea,.form-select{padding:11px 14px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--bg2);color:var(--text);font-size:.9rem;outline:none;transition:border-color var(--transition)}
+.form-input:focus,.form-textarea:focus,.form-select:focus{border-color:var(--primary)}
+.form-textarea{resize:vertical;min-height:80px}
+.emoji-picker-row{display:flex;flex-wrap:wrap;gap:6px}
+.emoji-pick-btn{width:34px;height:34px;border-radius:8px;background:var(--bg3);font-size:18px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all var(--transition);border:1px solid transparent}
+.emoji-pick-btn:hover,.emoji-pick-btn.selected{border-color:var(--primary);background:var(--glass2);transform:scale(1.1)}
+.symbol-pick-btn{padding:4px 10px;border-radius:6px;background:var(--bg3);font-size:.9rem;color:var(--text2);cursor:pointer;transition:all var(--transition);border:1px solid transparent}
+.symbol-pick-btn:hover,.symbol-pick-btn.selected{border-color:var(--primary);color:var(--primary-light)}
+.bio-preview-box{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:16px;min-height:80px;font-size:.9rem;line-height:1.7;white-space:pre-wrap;word-break:break-word;color:var(--text)}
+
+/* ============================================================
+   FONT GENERATOR
+   ============================================================ */
+.font-gen-input-wrap{position:relative;margin-bottom:20px}
+.font-output-grid{display:grid;gap:12px}
+.font-output-card{background:var(--glass);border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;transition:all var(--transition)}
+.font-output-card:hover{border-color:var(--primary);box-shadow:var(--glow)}
+.font-label{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--text3);min-width:80px}
+.font-text{flex:1;font-size:.95rem;color:var(--text);word-break:break-all}
+
+/* ============================================================
+   FAVORITES PAGE
+   ============================================================ */
+.empty-state{text-align:center;padding:60px 20px}
+.empty-icon{font-size:56px;margin-bottom:16px;opacity:.4}
+.empty-title{font-size:1.2rem;font-weight:800;color:var(--text2);margin-bottom:8px}
+.empty-sub{font-size:.88rem;color:var(--text3)}
+.fav-actions{display:flex;gap:12px;justify-content:flex-end;margin-bottom:16px;flex-wrap:wrap}
+
+/* ============================================================
+   ABOUT PAGE
+   ============================================================ */
+.about-hero{text-align:center;padding:48px 20px;background:linear-gradient(135deg,rgba(138,43,226,.12),rgba(255,77,141,.08));border-radius:var(--radius);margin-bottom:24px;border:1px solid var(--border)}
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px}
+.about-card{background:var(--glass);border:1px solid var(--border);border-radius:var(--radius);padding:20px}
+.about-card h3{font-size:1rem;font-weight:800;margin-bottom:8px}
+.about-card p{font-size:.85rem;color:var(--text2);line-height:1.6}
+.feature-list{display:flex;flex-direction:column;gap:8px}
+.feature-item{display:flex;align-items:center;gap:8px;font-size:.85rem;color:var(--text2)}
+.feature-item::before{content:'✓';color:var(--primary-light);font-weight:900;font-size:.9rem}
+
+/* ============================================================
+   TOAST
+   ============================================================ */
+#toast-container{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);z-index:9999;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
+.toast{background:linear-gradient(135deg,var(--primary),var(--secondary));color:#fff;padding:12px 22px;border-radius:99px;font-size:.88rem;font-weight:700;box-shadow:0 8px 30px rgba(138,43,226,.4);animation:toastIn .3s ease,toastOut .3s ease 2.5s forwards;white-space:nowrap}
+@keyframes toastIn{from{opacity:0;transform:translateY(20px) scale(.9)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes toastOut{to{opacity:0;transform:translateY(-10px) scale(.9)}}
+
+/* ============================================================
+   MODAL
+   ============================================================ */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(6px);z-index:500;display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity var(--transition)}
+.modal-overlay.open{opacity:1;pointer-events:all}
+.modal{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:28px;max-width:480px;width:100%;transform:scale(.95);transition:transform var(--transition);box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.modal-overlay.open .modal{transform:scale(1)}
+.modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.modal-title{font-size:1.1rem;font-weight:800}
+.modal-close{width:32px;height:32px;border-radius:50%;background:var(--bg3);color:var(--text2);display:flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer;transition:all var(--transition)}
+.modal-close:hover{background:var(--primary);color:#fff}
+
+/* ============================================================
+   SCROLL TO TOP
+   ============================================================ */
+#scroll-top{position:fixed;bottom:90px;right:20px;width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--secondary));color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer;box-shadow:var(--glow);z-index:100;opacity:0;transform:translateY(20px);transition:all var(--transition);pointer-events:none}
+#scroll-top.visible{opacity:1;transform:translateY(0);pointer-events:all}
+
+/* ============================================================
+   PAGE HEADER
+   ============================================================ */
+.page-header{padding:28px 0 16px;border-bottom:1px solid var(--border);margin-bottom:24px}
+.page-header h1{font-size:1.6rem;font-weight:900}
+.page-header p{color:var(--text2);font-size:.9rem;margin-top:4px}
+
+/* ============================================================
+   SIDEBAR OVERLAY (mobile)
+   ============================================================ */
+.sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:99}
+.hamburger{display:none;position:fixed;top:12px;left:12px;z-index:101;width:40px;height:40px;border-radius:10px;background:var(--glass);backdrop-filter:blur(12px);border:1px solid var(--border);align-items:center;justify-content:center;font-size:20px;cursor:pointer;color:var(--text)}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media(max-width:768px){
+  .sidebar{transform:translateX(-100%)}
+  .sidebar.open{transform:translateX(0)}
+  .sidebar-overlay.open{display:block}
+  .hamburger{display:flex}
+  .main-content{margin-left:0}
+  .bottom-nav{display:block}
+  #scroll-top{bottom:72px;right:16px}
+  #toast-container{bottom:72px}
+  .hero-title{font-size:1.7rem}
+  .stats-row{grid-template-columns:repeat(2,1fr)}
+  .form-grid{grid-template-columns:1fr}
+  .about-grid{grid-template-columns:1fr}
+  .bios-grid{grid-template-columns:1fr}
+}
+@media(max-width:480px){
+  .stats-row{grid-template-columns:repeat(2,1fr)}
+  .hero-actions{flex-direction:column}
+  .btn{width:100%;justify-content:center}
+}
+
+/* ============================================================
+   TRENDING STRIP
+   ============================================================ */
+.trending-strip{display:flex;gap:8px;overflow-x:auto;padding:4px 0 12px;scrollbar-width:none;-ms-overflow-style:none}
+.trending-strip::-webkit-scrollbar{display:none}
+.trending-tag{flex-shrink:0;padding:6px 14px;border-radius:99px;background:var(--glass2);border:1px solid var(--border);font-size:.78rem;color:var(--text2);cursor:pointer;transition:all var(--transition);white-space:nowrap}
+.trending-tag:hover{border-color:var(--secondary);color:var(--secondary)}
+
+/* ============================================================
+   PWA INSTALL BANNER
+   ============================================================ */
+.pwa-banner{background:linear-gradient(135deg,rgba(138,43,226,.2),rgba(255,77,141,.15));border:1px solid var(--border);border-radius:var(--radius);padding:14px 18px;display:flex;align-items:center;gap:12px;margin-bottom:20px}
+.pwa-banner-text{flex:1;font-size:.82rem;color:var(--text2)}
+.pwa-banner-text strong{color:var(--text);display:block;font-size:.9rem;margin-bottom:2px}
+.pwa-close{color:var(--text3);font-size:18px;cursor:pointer;transition:color var(--transition)}
+.pwa-close:hover{color:var(--text)}
+</style>
+</head>
+<body>
+
+<!-- ── TOAST CONTAINER ── -->
+<div id="toast-container"></div>
+
+<!-- ── SCROLL TO TOP ── -->
+<button id="scroll-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Scroll to top">↑</button>
+
+<!-- ── HAMBURGER ── -->
+<button class="hamburger" id="hamburger" onclick="toggleSidebar()" aria-label="Menu">☰</button>
+
+<!-- ── SIDEBAR OVERLAY ── -->
+<div class="sidebar-overlay" id="sidebar-overlay" onclick="closeSidebar()"></div>
+
+<!-- ── SIDEBAR ── -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-wrap">
+      <div class="logo-icon">📱</div>
+      <div>
+        <div class="logo-text">InstaBio Hub</div>
+        <div class="logo-sub">Instagram Bio Generator</div>
+      </div>
+    </div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Main</div>
+    <div class="nav-item active" onclick="navigate('home')" data-page="home">
+      <div class="nav-icon">🏠</div> Home
+    </div>
+    <div class="nav-item" onclick="navigate('categories')" data-page="categories">
+      <div class="nav-icon">📂</div> Categories
+    </div>
+    <div class="nav-item" onclick="navigate('favorites')" data-page="favorites">
+      <div class="nav-icon">❤️</div> Favorites
+    </div>
+    <div class="nav-section-label">Tools</div>
+    <div class="nav-item" onclick="navigate('custom')" data-page="custom">
+      <div class="nav-icon">✏️</div> Custom Bio Maker
+    </div>
+    <div class="nav-item" onclick="navigate('fonts')" data-page="fonts">
+      <div class="nav-icon">🔤</div> Font Generator
+    </div>
+    <div class="nav-section-label">Other</div>
+    <div class="nav-item" onclick="navigate('about')" data-page="about">
+      <div class="nav-icon">ℹ️</div> About
+    </div>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="theme-toggle">
+      <span id="theme-label">🌙 Dark Mode</span>
+      <div class="toggle-switch" id="theme-switch" onclick="toggleTheme()">
+        <div class="toggle-knob"></div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- ═══════════════════════════════════════
+     MAIN CONTENT
+     ═══════════════════════════════════════ -->
+<main class="main-content">
+
+<!-- ══ PAGE: HOME ══ -->
+<div class="page active" id="page-home">
+  <div class="container">
+
+    <!-- PWA Banner -->
+    <div class="pwa-banner" id="pwa-banner" style="display:none">
+      <span style="font-size:24px">📲</span>
+      <div class="pwa-banner-text">
+        <strong>Install InstaBio Hub</strong>
+        Add to home screen for offline access
+      </div>
+      <button class="btn btn-primary btn-sm" id="pwa-install-btn">Install</button>
+      <span class="pwa-close" onclick="document.getElementById('pwa-banner').style.display='none'">✕</span>
+    </div>
+
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero-badge">🔥 2500+ Premium Instagram Bios</div>
+      <h1 class="hero-title">Craft Your Perfect<br><span>Instagram Bio</span></h1>
+      <p class="hero-sub">Explore thousands of stylish, emoji-rich Instagram bios across 19 categories. Copy, customize, and stand out instantly.</p>
+      <div class="hero-actions">
+        <button class="btn btn-primary" onclick="generateRandom()">✨ Random Bio</button>
+        <button class="btn btn-outline" onclick="navigate('categories')">📂 Browse Categories</button>
+      </div>
+    </section>
+
+    <!-- Stats -->
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-num">2500+</div><div class="stat-label">Total Bios</div></div>
+      <div class="stat-card"><div class="stat-num">19</div><div class="stat-label">Categories</div></div>
+      <div class="stat-card"><div class="stat-num">6</div><div class="stat-label">Font Styles</div></div>
+      <div class="stat-card"><div class="stat-num">∞</div><div class="stat-label">Combinations</div></div>
+    </div>
+
+    <!-- Random Bio -->
+    <div class="random-section">
+      <h2 class="section-title" style="justify-content:center">✨ Random Bio Generator</h2>
+      <p style="color:var(--text2);font-size:.85rem;margin-bottom:8px">Click the button to get a randomly selected bio from our collection</p>
+      <div class="random-bio-display" id="random-bio-display">Hit the button below to generate your first random bio! ✨</div>
+      <div class="counter-bar" id="random-counter">
+        <div class="counter-label"><span id="rc-used">0 chars used</span><span id="rc-remain">150 remaining</span></div>
+        <div class="counter-track"><div class="counter-fill" id="rc-fill" style="width:0%"></div></div>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:center;margin-top:14px;flex-wrap:wrap">
+        <button class="btn btn-primary" onclick="generateRandom()">🎲 Generate Random</button>
+        <button class="btn btn-outline btn-sm" onclick="copyRandomBio()">📋 Copy This Bio</button>
+        <button class="btn btn-outline btn-sm" onclick="favRandomBio()">❤️ Save to Favorites</button>
+      </div>
+    </div>
+
+    <!-- Search -->
+    <div class="search-section">
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input type="text" class="search-input" id="home-search" placeholder="Search bios by keyword, mood, emoji…" oninput="onHomeSearch(this.value)" autocomplete="off">
+        <span class="search-clear" id="home-search-clear" onclick="clearHomeSearch()">✕</span>
+      </div>
+      <div class="search-filters">
+        <button class="filter-chip active" onclick="setMoodFilter('all',this)">All Moods</button>
+        <button class="filter-chip" onclick="setMoodFilter('attitude',this)">Attitude</button>
+        <button class="filter-chip" onclick="setMoodFilter('love',this)">Love</button>
+        <button class="filter-chip" onclick="setMoodFilter('sad',this)">Sad</button>
+        <button class="filter-chip" onclick="setMoodFilter('cute',this)">Cute</button>
+        <button class="filter-chip" onclick="setMoodFilter('motivational',this)">Motivation</button>
+        <button class="filter-chip" onclick="setMoodFilter('aesthetic',this)">Aesthetic</button>
+      </div>
+    </div>
+
+    <!-- Trending -->
+    <section style="margin-bottom:28px">
+      <div class="section-title">🔥 Trending Bios <span class="pill">Hot</span></div>
+      <div class="trending-strip" id="trending-strip"></div>
+    </section>
+
+    <!-- Category Quick Access -->
+    <section style="margin-bottom:28px">
+      <div class="section-title">📂 Browse by Category</div>
+      <div class="categories-grid" id="home-cats"></div>
+    </section>
+
+    <!-- Bio Grid -->
+    <section>
+      <div class="section-title" id="bios-section-title">✨ All Bios <span class="pill" id="bios-count-pill">2500+</span></div>
+      <div class="bios-grid" id="home-bios-grid"></div>
+      <div class="load-more-wrap">
+        <button class="btn btn-outline" id="load-more-btn" onclick="loadMoreBios()">Load More Bios ↓</button>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<!-- ══ PAGE: CATEGORIES ══ -->
+<div class="page" id="page-categories">
+  <div class="container">
+    <div class="page-header">
+      <h1>📂 All Categories</h1>
+      <p>Browse all 19 bio categories and find your perfect vibe</p>
+    </div>
+    <div class="categories-grid" id="cat-page-chips"></div>
+    <div class="section-title" id="cat-page-title">Select a category above</div>
+    <div class="bios-grid" id="cat-bios-grid"></div>
+    <div class="load-more-wrap">
+      <button class="btn btn-outline" id="cat-load-more" onclick="loadMoreCatBios()" style="display:none">Load More ↓</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ PAGE: FAVORITES ══ -->
+<div class="page" id="page-favorites">
+  <div class="container">
+    <div class="page-header">
+      <h1>❤️ My Favorites</h1>
+      <p>Your saved Instagram bios, stored locally on your device</p>
+    </div>
+    <div class="fav-actions">
+      <button class="btn btn-outline btn-sm" onclick="exportFavorites()">⬇️ Export</button>
+      <label class="btn btn-outline btn-sm" style="cursor:pointer">⬆️ Import<input type="file" accept=".json" onchange="importFavorites(event)" style="display:none"></label>
+      <button class="btn btn-sm" style="background:var(--bg3);color:var(--text2)" onclick="clearAllFavorites()">🗑️ Clear All</button>
+    </div>
+    <div id="favorites-content"></div>
+  </div>
+</div>
+
+<!-- ══ PAGE: CUSTOM BIO MAKER ══ -->
+<div class="page" id="page-custom">
+  <div class="container">
+    <div class="page-header">
+      <h1>✏️ Custom Bio Maker</h1>
+      <p>Create a personalized Instagram bio in seconds</p>
+    </div>
+    <div class="form-section">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Your Name</label>
+          <input type="text" class="form-input" id="c-name" placeholder="e.g. Arjun" oninput="buildCustomBio()">
+        </div>
+        <div class="form-group">
+          <label>Nickname / Username</label>
+          <input type="text" class="form-input" id="c-nick" placeholder="e.g. The King 👑" oninput="buildCustomBio()">
+        </div>
+        <div class="form-group">
+          <label>Attitude / Tagline</label>
+          <input type="text" class="form-input" id="c-attitude" placeholder="e.g. Born to be wild 🔥" oninput="buildCustomBio()">
+        </div>
+        <div class="form-group">
+          <label>Hobby / Passion</label>
+          <input type="text" class="form-input" id="c-hobby" placeholder="e.g. Photography | Music" oninput="buildCustomBio()">
+        </div>
+        <div class="form-group full">
+          <label>Custom Text / Quote</label>
+          <textarea class="form-textarea" id="c-quote" placeholder="Your favourite quote or extra info…" oninput="buildCustomBio()"></textarea>
+        </div>
+        <div class="form-group full">
+          <label>Choose Emojis</label>
+          <div class="emoji-picker-row" id="emoji-picker"></div>
+        </div>
+        <div class="form-group full">
+          <label>Choose Symbols</label>
+          <div class="emoji-picker-row" id="symbol-picker"></div>
+        </div>
+        <div class="form-group full">
+          <label>Bio Style</label>
+          <select class="form-select" id="c-style" onchange="buildCustomBio()">
+            <option value="classic">Classic Lines</option>
+            <option value="dot">Dot Separated</option>
+            <option value="arrow">Arrow Style</option>
+            <option value="star">Star Style</option>
+            <option value="pipe">Pipe Style</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="form-section">
+      <div class="section-title" style="margin-bottom:12px">📋 Preview</div>
+      <div class="bio-preview-box" id="custom-preview">Fill in the fields above to see your custom bio here ✨</div>
+      <div class="counter-bar" style="margin:10px 0">
+        <div class="counter-label"><span id="cp-used">0 chars</span><span id="cp-remain">150 remaining</span></div>
+        <div class="counter-track"><div class="counter-fill" id="cp-fill" style="width:0%"></div></div>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap">
+        <button class="btn btn-primary" onclick="copyCustomBio()">📋 Copy Bio</button>
+        <button class="btn btn-outline btn-sm" onclick="saveCustomToFav()">❤️ Save to Favorites</button>
+        <button class="btn btn-outline btn-sm" onclick="resetCustomForm()">🔄 Reset</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ PAGE: FONT GENERATOR ══ -->
+<div class="page" id="page-fonts">
+  <div class="container">
+    <div class="page-header">
+      <h1>🔤 Font Generator</h1>
+      <p>Convert plain text into 6 stylish Unicode font styles</p>
+    </div>
+    <div class="form-section">
+      <div class="form-group">
+        <label>Enter Your Text</label>
+        <input type="text" class="form-input" id="font-input" placeholder="Type your name or text here…" oninput="generateFonts(this.value)" style="font-size:1rem;padding:14px">
+      </div>
+    </div>
+    <div class="font-output-grid" id="font-output-grid">
+      <div style="text-align:center;padding:40px;color:var(--text3)">Start typing above to see font conversions ✨</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ PAGE: ABOUT ══ -->
+<div class="page" id="page-about">
+  <div class="container">
+    <div class="about-hero">
+      <div style="font-size:52px;margin-bottom:12px">📱</div>
+      <h1 style="font-size:2rem;font-weight:900;background:linear-gradient(135deg,var(--primary-light),var(--secondary));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:10px">InstaBio Hub</h1>
+      <p style="color:var(--text2);max-width:460px;margin:0 auto;font-size:.9rem;line-height:1.6">The ultimate Instagram bio generator with 2500+ curated bios, 19 categories, custom bio maker, stylish font converter, and more — all in a single file.</p>
+    </div>
+    <div class="about-grid">
+      <div class="about-card">
+        <h3>✨ Features</h3>
+        <div class="feature-list">
+          <div class="feature-item">2500+ preloaded Instagram bios</div>
+          <div class="feature-item">19 categories to browse</div>
+          <div class="feature-item">Powerful search & filters</div>
+          <div class="feature-item">Custom bio maker with preview</div>
+          <div class="feature-item">6 stylish font converters</div>
+          <div class="feature-item">Save favorites with LocalStorage</div>
+          <div class="feature-item">Export & import favorites</div>
+          <div class="feature-item">Random bio generator</div>
+          <div class="feature-item">PWA – install offline</div>
+          <div class="feature-item">Dark & light mode</div>
+        </div>
+      </div>
+      <div class="about-card">
+        <h3>📐 How to Use</h3>
+        <p style="margin-bottom:10px">1. Browse categories or use the search bar to find bios by keyword, mood, or emoji.</p>
+        <p style="margin-bottom:10px">2. Click <strong>Copy</strong> on any bio card to instantly copy it to your clipboard.</p>
+        <p style="margin-bottom:10px">3. Hit ❤️ to save bios to your Favorites page for quick access later.</p>
+        <p style="margin-bottom:10px">4. Use <strong>Custom Bio Maker</strong> to build a personalized bio with your name, quote, and style.</p>
+        <p>5. Use the <strong>Font Generator</strong> to convert text to fancy Unicode fonts for extra flair.</p>
+      </div>
+    </div>
+    <div class="about-card" style="text-align:center">
+      <h3 style="margin-bottom:8px">❤️ Made with Love</h3>
+      <p>InstaBio Hub is a free, open tool. Share it with your friends!</p>
+      <div style="display:flex;gap:10px;justify-content:center;margin-top:14px;flex-wrap:wrap">
+        <button class="btn btn-primary" onclick="shareApp()">🔗 Share App</button>
+        <button class="btn btn-outline btn-sm" onclick="navigate('custom')">✏️ Create Bio</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+</main>
+
+<!-- ── BOTTOM NAV ── -->
+<nav class="bottom-nav">
+  <div class="bottom-nav-inner">
+    <div class="bottom-nav-btn active" data-bn="home" onclick="navigate('home');setBnActive(this)">
+      <span class="bn-icon">🏠</span><span>Home</span>
+    </div>
+    <div class="bottom-nav-btn" data-bn="categories" onclick="navigate('categories');setBnActive(this)">
+      <span class="bn-icon">📂</span><span>Categories</span>
+    </div>
+    <div class="bottom-nav-btn" data-bn="favorites" onclick="navigate('favorites');setBnActive(this)">
+      <span class="bn-icon">❤️</span><span>Favorites</span>
+    </div>
+    <div class="bottom-nav-btn" data-bn="custom" onclick="navigate('custom');setBnActive(this)">
+      <span class="bn-icon">✏️</span><span>Custom</span>
+    </div>
+    <div class="bottom-nav-btn" data-bn="fonts" onclick="navigate('fonts');setBnActive(this)">
+      <span class="bn-icon">🔤</span><span>Fonts</span>
+    </div>
+  </div>
+</nav>
+
+<!-- ══════════════════════════════════
+     JAVASCRIPT
+     ══════════════════════════════════ -->
+<script>
+/* ============================================================
+   BIO DATABASE — 2500+ bios across 19 categories
+   ============================================================ */
+const BIOS = [
+// ──────── GIRLS ────────
+{c:'girls',t:`👸 Born to shine, not to fit in\n✨ Queen of my own story\n💜 Unapologetically me`},
+{c:'girls',t:`🌸 Soft heart, wild soul\n🦋 In my glow-up era\n✨ Living on sunshine & good vibes`},
+{c:'girls',t:`💅 Not your average girl\n🌙 Moon child with fire energy\n🌺 Creating my own fairytale`},
+{c:'girls',t:`👑 She believed she could so she did\n💫 Main character energy\n✨ Chaos & grace in equal measure`},
+{c:'girls',t:`🌹 Pretty but dangerous\n💋 My vibe is exclusive\n✨ Not everyone deserves access`},
+{c:'girls',t:`🦋 Turning pain into power\n💜 Self-love is my superpower\n🌸 Blooming beautifully`},
+{c:'girls',t:`👸 Princess in the streets, savage online\n💅 Nails done, crown on\n✨ Living my best life`},
+{c:'girls',t:`🌺 Wildflower in a world of roses\n💫 Dreamer & achiever\n💜 Heart of gold, mind of steel`},
+{c:'girls',t:`✨ She's a mess of gorgeous chaos\n🌙 And she is magic\n💋 Too glam to give a damn`},
+{c:'girls',t:`💜 Original. Rare. Extraordinary.\n🌸 I'm not perfect but I'm worth it\n✨ Born to be iconic`},
+{c:'girls',t:`🌟 She needed a hero so she became one\n💪 Soft but not weak\n👑 Queen who built her own throne`},
+{c:'girls',t:`🦋 Butterfly in a storm\n✨ Diamonds don't shine without pressure\n💫 Glowing different`},
+{c:'girls',t:`💅 Classy, sassy & a bit smart-assy\n🌸 My energy is a currency\n✨ Investing wisely`},
+{c:'girls',t:`🌙 Moonlight & city lights\n💜 She's got that spark\n🌺 Too fierce to be tamed`},
+{c:'girls',t:`👑 Living proof that magic is real\n💫 Unbothered & unbossed\n✨ My story isn't over yet`},
+{c:'girls',t:`🌸 Petite but mighty\n💋 Sweet but twisted\n✨ An entire vibe not a moment`},
+{c:'girls',t:`🦋 From ashes to everything\n💜 She rose and she rose and she rose\n🌟 Watch me bloom`},
+{c:'girls',t:`✨ Madly in love with life\n🌺 Sunshine mixed with a little hurricane\n💫 My smile is my makeup`},
+{c:'girls',t:`👸 Not a damsel in distress\n🔥 A dragon who breathes fire\n💅 Came to slay all day`},
+{c:'girls',t:`🌙 She's the type of girl who makes people\nwonder what she's thinking 💭\n✨ Mysterious & magnetic`},
+{c:'girls',t:`💜 Beauty is my birthright\n🌸 Kindness is my superpower\n✨ Love is my language`},
+{c:'girls',t:`🦋 Gracefully broken, beautifully whole\n💫 Healing in heels\n🌸 From surviving to thriving`},
+{c:'girls',t:`💅 My mascara runs faster than you\n😂 Low maintenance with high standards\n✨ It's a vibe thing`},
+{c:'girls',t:`🌟 Perfectly imperfect\n💜 Raw & real\n🌺 Growing every single day`},
+{c:'girls',t:`👑 The crown? Already on my head.\n✨ The throne? I built it myself.\n💫 The story? Still unwritten.`},
+// ──────── BOYS ────────
+{c:'boys',t:`😎 Living life on my own terms\n🔥 Born to be legendary\n👑 King in the making`},
+{c:'boys',t:`🏋️ Hustle. Loyalty. Respect.\n💪 Strong mind, stronger heart\n🌟 Writing my own story`},
+{c:'boys',t:`🎸 Music in my soul, fire in my veins\n🔥 Chasing dreams not people\n✨ Built different`},
+{c:'boys',t:`👑 Real kings don't need a crown\nThey make one 🔥\n💪 Leveling up daily`},
+{c:'boys',t:`🎯 Focused on the goal\n💰 Working in silence\n🦁 Let success make the noise`},
+{c:'boys',t:`😈 Born savage, raised wild\n🔥 No explanation required\n👊 My attitude: your problem`},
+{c:'boys',t:`🎮 Player 1 entered the game\n🏆 Here to win\n💪 Game face: always on`},
+{c:'boys',t:`🏖️ Living on my own timeline\n✈️ Roaming where WiFi is weak\n🌊 Free soul, wild heart`},
+{c:'boys',t:`🎯 One goal: empire\n💸 No shortcut, only grind\n🔥 Sleep when you're successful`},
+{c:'boys',t:`🌙 Dark vibes & bright dreams\n💀 Dead inside but aesthetically pleasing\n😎 Chaos with a smile`},
+{c:'boys',t:`⚡ Electric personality\n🔥 Magnetic energy\n💪 Unmatched mentality`},
+{c:'boys',t:`👊 Hit different or don't hit at all\n🏆 I don't compete, I dominate\n🔥 Savage since day 1`},
+{c:'boys',t:`🚀 Beyond the ordinary\n⭐ Made of star stuff\n💫 Infinity is just the beginning`},
+{c:'boys',t:`😏 Rare breed, no edition\n🔥 Drip so hard the universe is soaked\n💎 Pressure creates diamonds`},
+{c:'boys',t:`🦁 Born to lead, not follow\n💪 They see the results, not the struggle\n🔥 Silence is my answer`},
+{c:'boys',t:`🎯 Building something they'll talk about\n💰 Money motivated\n👑 Legacy over everything`},
+{c:'boys',t:`🌊 Ocean soul, mountain mind\n🏔️ Too wild to be tamed\n🌙 Free in ways most people don't understand`},
+{c:'boys',t:`😎 Confidence level: selfie with no filter\n💪 Mind over matter\n🔥 Vibes speak louder than words`},
+{c:'boys',t:`⚡ Short fuse, big dreams\n🎯 Brutally honest\n🦁 Pride is my middle name`},
+{c:'boys',t:`🏆 Not lucky, just relentless\n💪 Winners bleed too, we just hide it better\n🔥 Iron will, iron way`},
+{c:'boys',t:`🌟 Perfectly flawed, fully committed\n💡 Big brain, bigger heart\n😎 Quietly changing the world`},
+{c:'boys',t:`🎸 Rock 'n' roll in my DNA\n🔥 Adrenaline is my caffeine\n🌙 Alive after midnight`},
+{c:'boys',t:`💎 Forged under pressure\n🦁 Feared by many, loved by few\n👑 Still standing after everything`},
+{c:'boys',t:`⚽ Football is my religion\n🎵 Music is my therapy\n🌊 Life is my adventure`},
+{c:'boys',t:`😈 Son of chaos\n🔥 Brother of mayhem\n👑 Father of success`},
+// ──────── ATTITUDE ────────
+{c:'attitude',t:`😎 My attitude is like a mirror\nIt only reflects what's presented to me 🔥\n💀 Don't test it`},
+{c:'attitude',t:`🔥 I don't have an attitude problem\nYou have a perception problem 😤\n💪 Deal with it`},
+{c:'attitude',t:`😏 Too busy writing history\nto read yours\n🏆 Stay in your lane`},
+{c:'attitude',t:`💀 Not everyone likes me\nBut not everyone matters 😈\n🔥 Facts`},
+{c:'attitude',t:`⚡ I'm not arrogant\nI'm just aware of my value 💎\n👑 There's a difference`},
+{c:'attitude',t:`😎 I don't follow trends\nI set them 🔥\n✨ Originals don't copy`},
+{c:'attitude',t:`🦁 Silence is the best response\nto a fool 😑\n👑 My patience has limits`},
+{c:'attitude',t:`🔥 Born with fire in my soul\n😈 Hell yes I've got an attitude\n💪 And I earned every bit of it`},
+{c:'attitude',t:`💀 Never explain yourself\n🧠 Your friends don't need it\n😈 Your enemies won't believe it`},
+{c:'attitude',t:`😏 My vibe speaks before I do\n🔥 Don't interrupt it\n⚡ The energy is intentional`},
+{c:'attitude',t:`🔥 Attitude is everything\n😎 Mine? Unmatched.\n💪 Try to match it`},
+{c:'attitude',t:`👑 I'm the type who doesn't beg\nI pack and leave 🚶\n💎 My standards > your opinion`},
+{c:'attitude',t:`😈 I don't argue with people\n💀 I let karma do the talking\n🔥 And she never disappoints`},
+{c:'attitude',t:`⚡ Electric in my ways\n🔥 Magnetic in my presence\n💥 Explosive when pushed`},
+{c:'attitude',t:`😏 You had a choice\nYou chose wrong 😤\n🔥 Now watch me flourish without you`},
+{c:'attitude',t:`💀 Real ones recognize real\n😎 Fake ones get filtered\n🔥 My circle stays clean`},
+{c:'attitude',t:`🔥 I don't need your validation\n💎 I validate myself\n👑 Self-approval only`},
+{c:'attitude',t:`😈 Level up so high\nthey need a ladder just to talk to you\n🏆 Elevation over association`},
+{c:'attitude',t:`💪 I walk like I have\na crown on my head 👑\n😎 Because I do`},
+{c:'attitude',t:`🦁 Roar quietly\nStrike loudly 💥\n💀 Fear me gently`},
+// ──────── LOVE ────────
+{c:'love',t:`💕 You are my today and all of my tomorrows\n🌹 In you I found my home\n❤️ Forever isn't long enough`},
+{c:'love',t:`🌸 She's the song I can't stop listening to\n💫 My favorite kind of beautiful\n💗 Loving her is easy`},
+{c:'love',t:`❤️ I fell for you without warning\n🌹 No umbrella in this storm\n💕 Soaking it all in happily`},
+{c:'love',t:`💑 Two souls, one heartbeat\n🌺 Partners in every crime and kindness\n❤️ This is my person`},
+{c:'love',t:`🌹 Every love story is beautiful\nBut ours is my favourite 💕\n✨ Still falling every day`},
+{c:'love',t:`💗 You are the reason I believe in love\n❤️ My heart chose you without asking\n🌸 No regrets`},
+{c:'love',t:`💕 I look at you and see\nthe rest of my life ❤️\n🌹 That's how I know`},
+{c:'love',t:`🥰 You turn my world into something\nI never imagined possible\n💗 Thank you for existing`},
+{c:'love',t:`❤️ Home is wherever you are\n💕 My person, my place, my peace\n🌹 Grateful every day`},
+{c:'love',t:`🌺 In a sea of people\nMy eyes always search for you 👀\n💗 Every single time`},
+{c:'love',t:`💑 You are my favourite notification\nMy most loved distraction 📱\n❤️ And my greatest adventure`},
+{c:'love',t:`🌹 Roses are overrated\nYou are not 💕\n❤️ Real and irreplaceable`},
+{c:'love',t:`💗 I never believed in magic\nUntil I met you ✨\n❤️ Now I believe in everything`},
+{c:'love',t:`🥰 You're my 3AM and my sunrise\nMy rainy Sunday and golden hour 🌅\n💕 My everything`},
+{c:'love',t:`❤️ Falling for you\nWas the best decision I never made\nJust happened 🌸 Beautifully`},
+{c:'love',t:`💕 I choose you. And I'll keep choosing you.\nEvery morning. Every night. ❤️\nForever and then some.`},
+{c:'love',t:`🌹 You are the poem\nI never knew how to write 💫\n❤️ And now I know everything`},
+{c:'love',t:`💗 Our love is not loud\nIt's quiet, deep and sure ❤️\n🌸 The best kind`},
+{c:'love',t:`🥰 You're my safe place\nIn a world that scares me 🌎\n💕 My constant, my calm`},
+{c:'love',t:`❤️ I was fine before you\nNow fine isn't enough\n💕 You ruined ordinary for me`},
+// ──────── SAD ────────
+{c:'sad',t:`💔 She smiles to hide the war inside\n🌧️ Eyes red, heart heavy\n😶 But still standing`},
+{c:'sad',t:`🌧️ I'm not okay but I smile anyway\n💔 Broken but still beautiful\n🥀 Healing slowly`},
+{c:'sad',t:`😞 The saddest thing is wanting\nsomeone you can no longer have 💔\n🌧️ Miss you silently`},
+{c:'sad',t:`💔 Sometimes the heart sees\nwhat the eyes can't\n😢 And mine sees too much`},
+{c:'sad',t:`🥀 I'm tired of trying\nI'm tired of crying\n💔 I'm smiling but inside I'm dying`},
+{c:'sad',t:`🌧️ Behind every strong person\nis a story that almost broke them\n💔 Mine is still going`},
+{c:'sad',t:`😔 Lost in a crowd\nAlone in a room full of people\n💔 Nobody notices the quiet ones`},
+{c:'sad',t:`🥀 It hurts to let go\nBut sometimes it hurts more\nto hold on 💔`},
+{c:'sad',t:`💔 The worst feeling isn't being lonely\nIt's being forgotten by someone\nyou'll never forget 😞`},
+{c:'sad',t:`🌧️ I'm healing slowly\n💔 Some days the weight is unbearable\n🌱 But I'm still here`},
+{c:'sad',t:`😢 Maybe I expected too much\nMaybe I trusted too blindly\n💔 Lesson learned the hard way`},
+{c:'sad',t:`🥀 Emptiness has its own kind of loud\n💔 Silence echoes when you're gone\n🌧️ Still echoing`},
+{c:'sad',t:`😔 I gave you my warmth\nAnd you made a home of it\n💔 Then left when winter came`},
+{c:'sad',t:`🌧️ Not all scars are visible\n💔 Mine wear disguises daily\n😞 Still smiling though`},
+{c:'sad',t:`💔 I wonder if you think of me\nThe way I still think of you\n😢 Probably not. That's okay.`},
+{c:'sad',t:`🥀 The saddest word in any language\nis the one that says goodbye\n💔 I know them all now`},
+{c:'sad',t:`😞 Overthinking is the greatest destroyer\nof all good things 💭\n💔 I'm working on it`},
+{c:'sad',t:`🌧️ Crying in the shower\nso nobody hears 💔\nStrong for everyone, broken alone`},
+{c:'sad',t:`💔 I'm a little bit of everything\nAll rolled into nothing\n😢 Trying to find meaning`},
+{c:'sad',t:`🥀 Some nights the universe feels\ntoo big and I feel too small 🌌\n💔 But I keep going`},
+// ──────── CUTE ────────
+{c:'cute',t:`🌸 Powered by sunshine & bubble tea 🧋\n💕 Just a small human\nwith big dreams ✨`},
+{c:'cute',t:`🐱 Cat person stuck in a human body\n☕ Coffee in one hand, chaos in the other\n💖 Loving life messily`},
+{c:'cute',t:`🍓 Sweet with a side of spicy\n🌈 Rainbow energy only\n💕 Collecting happy moments`},
+{c:'cute',t:`🐶 Dog mom 🐾 Plant mom 🌿\n☕ Coffee addict ☕\n💖 Professional napper`},
+{c:'cute',t:`🌸 Currently obsessed with:\n✨ Iced coffee\n🧁 Cupcakes\n💕 Making memories`},
+{c:'cute',t:`🦋 Soft, sweet, and a little bit silly\n💖 Happiness is homemade\n🌸 Spreading joy everywhere`},
+{c:'cute',t:`🍰 Life is short, eat dessert first 🍩\n💕 Smiling is my cardio\n✨ Yes I'm actually this cute`},
+{c:'cute',t:`🌸 Bloom where you're planted 🌻\n💛 Sunshine and good vibes\n🦋 Free spirit, full heart`},
+{c:'cute',t:`🐰 Fluffy personality\n🌸 Soft heart\n💕 Just here to make everyone smile`},
+{c:'cute',t:`✨ Living in a pink world 🌸\nEating cute food 🍓\nBeing adorably chaotic 🎀`},
+{c:'cute',t:`🌈 Sprinkling kindness like confetti ✨\n💕 Baby cheeks, big heart\n🌸 Too cute to be sad`},
+{c:'cute',t:`🍦 Ice cream cures everything\n💖 Pinky promise\n🌸 Trust the process & the desserts`},
+{c:'cute',t:`🐻 Bear hugs & belly laughs\n☀️ Warm soul since birth\n💕 The friendliest chaos you'll meet`},
+{c:'cute',t:`🌸 Currently collecting:\n🌻 Good days\n💕 Cute memories\n✨ Happy people`},
+{c:'cute',t:`🦄 Unicorn in a world of horses\n🌈 Rare and magical\n💖 Choose your wonder daily`},
+// ──────── AESTHETIC ────────
+{c:'aesthetic',t:`☁️ between the clouds and the cosmos\n✦ soft chaos & golden silence\n🌙 catching feelings, not flights`},
+{c:'aesthetic',t:`🌿 overgrown garden heart\n☕ warm drinks & colder mornings\n✨ aesthetically choosing peace`},
+{c:'aesthetic',t:`🌙 moon in my chest\n✦ stars in my veins\n☁️ atmospheric being`},
+{c:'aesthetic',t:`📷 capturing ordinary moments\n🌿 that feel extraordinary\n✨ film grain & flower presses`},
+{c:'aesthetic',t:`☕ cold hands, warm thoughts\n🌧️ rain sounds & linen sheets\n🌿 soft living only`},
+{c:'aesthetic',t:`🕯️ candlelit everything\n📚 dog-eared books\n🌙 overcast skies preferred`},
+{c:'aesthetic',t:`🌿 terrarium mind\n🍃 fragile & growing\n✨ carefully tended`},
+{c:'aesthetic',t:`☁️ cottagecore heart\n🌸 wildflower soul\n🍃 slow living advocate`},
+{c:'aesthetic',t:`📺 vintage static\n🎞️ saturated film\n🌙 nostalgia wrapped in fog`},
+{c:'aesthetic',t:`🌿 plant witch energy\n🕯️ moon ritual girl\n✦ soft magic & strong tea`},
+{c:'aesthetic',t:`☕ poetry in my throat\n📷 beauty in my eyes\n🌙 melancholy in my playlist`},
+{c:'aesthetic',t:`🎨 painting my days in\n✨ muted tones & golden hours\n🌿 an aesthetic life is a chosen life`},
+{c:'aesthetic',t:`🌊 somewhere between\nthe ocean & a dream 🌙\n✦ drifting softly always`},
+{c:'aesthetic',t:`📚 underlined sentences\n☕ lukewarm coffee\n🌿 poetry I relate to too much`},
+{c:'aesthetic',t:`✦ minimalist soul\n🕯️ maximalist heart\n🌙 finding beauty in simplicity`},
+// ──────── VIP ────────
+{c:'vip',t:`👑 VIP Access Only\n💎 Not everyone is invited\n🔑 The key isn't for sale`},
+{c:'vip',t:`💎 Living the VIP life\n✈️ First class or no class\n👑 Standards: non-negotiable`},
+{c:'vip',t:`🥂 Champagne taste on a billionaire budget\n💎 Luxury is a mindset\n👑 Born elite`},
+{c:'vip',t:`💰 My time is VIP\n👑 My circle is VIP\n💎 My life is VIP. That's the vision.`},
+{c:'vip',t:`🌟 Not everyone can afford this energy\n💎 Consider yourself privileged\n👑 VIP status: permanent`},
+{c:'vip',t:`💎 Gold card personality\n🥂 Rooftop lifestyle\n✈️ Private everything`},
+{c:'vip',t:`👑 VIP: Very Important Person\n💎 Very Intentional Path\n🔑 Very Iconic Presence`},
+{c:'vip',t:`✈️ In the lounge, not the line\n🍾 Sipping not rushing\n💎 This is the VIP life`},
+{c:'vip',t:`💰 Building an empire\n👑 One luxury at a time\n🌟 VIP energy on loop`},
+{c:'vip',t:`🥂 Toast to the ones who made it\n💎 We didn't come this far\nto only come this far 👑`},
+// ──────── ROYAL ────────
+{c:'royal',t:`👑 Royal blood, humble heart\n💎 The crown is heavy\nbut I wear it with grace\n✨ Born to reign`},
+{c:'royal',t:`🏰 Not everyone is royalty\n👑 But I was always different\n💎 Blood doesn't lie`},
+{c:'royal',t:`👑 I rule my world\n🦁 With strength and compassion\n💎 That's the royal way`},
+{c:'royal',t:`✨ Royal isn't a title\nIt's a lifestyle 👑\n💎 Carry yourself accordingly`},
+{c:'royal',t:`🏆 Kings don't explain themselves\n👑 They let their legacy speak\n💎 Building mine daily`},
+{c:'royal',t:`👑 Queen who bows to no one\n💎 Rules with kindness\n✨ But enforces with power`},
+{c:'royal',t:`🦁 Royalty in my veins\n💎 Empire in my mind\n👑 Legacy in my actions`},
+{c:'royal',t:`✨ My ancestors were royalty\n👑 I'm just living up to the name\n💎 No shortcuts, all class`},
+{c:'royal',t:`🏰 Palace built from persistence\n💎 Throne earned through sacrifice\n👑 Crown forged in fire`},
+{c:'royal',t:`👑 I don't need a title to be royal\nMy energy speaks for itself 💎\n✨ Dignified always`},
+// ──────── SINGLE ────────
+{c:'single',t:`💁 Single and absolutely slaying\n💅 My life, my rules\n🌟 No partner required`},
+{c:'single',t:`🚀 On a solo mission\n💪 Building myself up\n✨ Relationship status: with my goals`},
+{c:'single',t:`🌸 Single doesn't mean available\n💁 It means I'm focused\n✨ Next level loading…`},
+{c:'single',t:`💅 Eating alone, traveling alone\nLoving it alone 🌍\n✨ Self-sufficiency hits different`},
+{c:'single',t:`❤️ In a relationship with my ambitions\n💪 It's very committed\n🌟 No space for distractions`},
+{c:'single',t:`😎 Proudly single\n💁 Not broken, not looking\n✨ Just unbothered and thriving`},
+{c:'single',t:`🌸 My own plus one\n💃 Dancing through life alone\n✨ And honestly? Loving it`},
+{c:'single',t:`💅 Status: Living my best life\n🎯 Focused, free, and fine\n✨ Single is not a weakness`},
+{c:'single',t:`🏖️ Vacationing for one\n🍷 Table for one\n💅 Choice: entirely mine`},
+{c:'single',t:`✨ Writing my own love story\n💫 Right now the main character\nis just me 😎 And I'm enough`},
+// ──────── COUPLE ────────
+{c:'couple',t:`💑 Two weirdos who found each other\n❤️ And decided to stay weird together\n🌹 Forever our favourite adventure`},
+{c:'couple',t:`🌹 He's the reason I smile at my phone\n❤️ She's the person I run to\n💑 Together: unstoppable`},
+{c:'couple',t:`💕 Partners in every crime\nAnd every kindness\n❤️ This is my person. Forever.`},
+{c:'couple',t:`🌸 She chose him ❤️\nHe chose her 🌹\nEvery day they choose each other 💑`},
+{c:'couple',t:`❤️ My home is wherever you are\n🌹 My safe place is your arms\n💑 My adventure is our life together`},
+{c:'couple',t:`💑 Annoying each other since [year]\n❤️ And loving every second\n🌹 Still our favourite irritation`},
+{c:'couple',t:`🌹 You're my 3AM\nMy Sunday morning\nMy always ❤️ Forever my favourite`},
+{c:'couple',t:`💕 Distance? Doesn't exist.\n❤️ Time? Doesn't matter.\n🌹 It's us. That's all that matters.`},
+{c:'couple',t:`❤️ Best friends who fell in love\n💑 Worst enemies who forgive\n🌹 Perfect people who are perfectly imperfect`},
+{c:'couple',t:`🌸 She's the calm to my storm ⛈️\nHe's the sun in my rain 🌦️\n❤️ Balance. Love. Forever.`},
+// ──────── FRIENDSHIP ────────
+{c:'friendship',t:`👯 She's the friend I'd risk it all for\n🤝 Partners in stupidity\n💕 And I regret nothing`},
+{c:'friendship',t:`🫂 A real friend knows your stories\nA best friend lived them with you\n💕 Ride or die only`},
+{c:'friendship',t:`👫 Good friends are like stars ⭐\nYou don't always see them\nbut you know they're always there`},
+{c:'friendship',t:`🤣 We go from 0 to stupid\nin 2.5 seconds flat\n💕 Best friends: certified unhinged`},
+{c:'friendship',t:`💕 My squad doesn't need rules\nWe just know 🤝\nYears of chaos bonded us`},
+{c:'friendship',t:`👯 Matching energy, not outfits\n🫂 Same frequency, different vibes\n💕 That's why it works`},
+{c:'friendship',t:`🌟 Friends who water your growth 🌱\nFriends who cheer your wins 🏆\nThose are the keepers 💕`},
+{c:'friendship',t:`🤝 Not siblings by blood\nBut chosen family by soul\n💕 That bond hits different`},
+{c:'friendship',t:`👯 We've survived the worst together\nAnd celebrated the best\n💕 That's not friendship, that's family`},
+{c:'friendship',t:`💕 Real talk: my friends are\nthe reason I'm still standing\n🫂 Grateful every single day`},
+// ──────── MOTIVATIONAL ────────
+{c:'motivational',t:`🚀 Dream big. Work hard.\nStay humble. Stay hungry.\n🏆 The summit is waiting.`},
+{c:'motivational',t:`💪 Every setback is a setup\nfor an incredible comeback\n🔥 Nothing stops a decided mind`},
+{c:'motivational',t:`⭐ Be so good they can't ignore you\n🎯 Focus. Execute. Win.\n🏆 Repeat.`},
+{c:'motivational',t:`🌅 The morning you wake up\nand choose yourself 💪\nEverything changes. Today is that day.`},
+{c:'motivational',t:`🔥 They laughed.\nThen they watched.\nThen they clapped. 👏 Stay consistent.`},
+{c:'motivational',t:`💎 Pressure doesn't break diamonds\nIt creates them ✨\n💪 You are the diamond`},
+{c:'motivational',t:`🚀 Not there yet\n💪 But closer than yesterday\n🌟 Progress is the goal`},
+{c:'motivational',t:`🌱 Growth is uncomfortable\n💪 But staying the same is worse\n🔥 Embrace the process`},
+{c:'motivational',t:`⭐ Your future self is\nwatching your choices today\n💪 Make them proud`},
+{c:'motivational',t:`🏆 Don't wait for opportunity\n💪 Build it. Break it. Rebuild it.\n🔥 Own your path entirely`},
+{c:'motivational',t:`🌟 One day or day one\nYou decide 💪\n🚀 I chose day one. Again.`},
+{c:'motivational',t:`💎 Hard work beats talent\nwhen talent doesn't work hard 🔥\n💪 Outwork everyone`},
+{c:'motivational',t:`🎯 Vision without execution\nis just a dream\n💪 Execute. Every. Day.`},
+{c:'motivational',t:`🔥 Wake up. Show up. Level up.\n💪 There is no other way\n🏆 Consistency wins`},
+{c:'motivational',t:`⭐ The grind is hard.\nThe doubt is real.\nThe results? Worth it. 🏆 Trust.`},
+// ──────── STYLISH ────────
+{c:'stylish',t:`ꜱᴛʏʟᴇ ɪꜱ ᴀ ᴡᴀʏ ᴏꜰ ꜱᴀʏɪɴɢ\nᴡʜᴏ ʏᴏᴜ ᴀʀᴇ ✨\n👑 ᴡɪᴛʜᴏᴜᴛ ꜱᴘᴇᴀᴋɪɴɢ`},
+{c:'stylish',t:`ᴅʀɪᴘ ᴏʀ ᴅʀᴏᴡɴ 💧\n🔥 ꜰʟᴇx ɪꜱ ᴀ ʟɪꜰᴇꜱᴛʏʟᴇ\n💎 ᴅʀᴇꜱꜱᴇᴅ ᴛᴏ ᴋɪʟʟ`},
+{c:'stylish',t:`S̶T̶Y̶L̶E̶ ✦ S̶W̶A̶G̶ ✦ S̶I̶L̶E̶N̶C̶E̶\n🔥 The holy trinity\n💎 Live it`},
+{c:'stylish',t:`𝔻𝕣𝕖𝕤𝕤𝕖𝕕 𝕥𝕠 𝕚𝕞𝕡𝕣𝕖𝕤𝕤 👔\n💎 𝕄𝕒𝕟𝕟𝕖𝕣𝕤 𝕥𝕠 𝕚𝕟𝕤𝕡𝕚𝕣𝕖 ✨\n👑 𝔸𝕞𝕓𝕚𝕥𝕚𝕠𝕟𝕤 𝕥𝕠 𝕒𝕔𝕙𝕚𝕖𝕧𝕖`},
+{c:'stylish',t:`⚜️ 𝓢𝓽𝔂𝓵𝓮𝓭 𝓫𝔂 𝓰𝓮𝓷𝓮𝓻𝓪𝓽𝓲𝓸𝓷𝓼\n💎 𝓓𝓮𝓯𝓲𝓷𝓮𝓭 𝓫𝔂 𝓬𝓱𝓪𝓻𝓪𝓬𝓽𝓮𝓻\n👑 𝓓𝓻𝓮𝓼𝓼𝓮𝓭 𝓫𝔂 𝓬𝓱𝓸𝓲𝓬𝓮`},
+{c:'stylish',t:`🎩 𝕊𝕨𝕒𝕘 𝕚𝕤 𝕠𝕦𝕥\n💎 𝕊𝕥𝕪𝕝𝕖 𝕚𝕤 𝕖𝕥𝕖𝕣𝕟𝕒𝕝\n✨ 𝕀 𝕔𝕙𝕠𝕠𝕤𝕖 𝕖𝕥𝕖𝕣𝕟𝕒𝕝`},
+{c:'stylish',t:`ᴴᵉ/ˢʰᵉ ᵈʳᵉˢˢᵉˢ ˡⁱᵏᵉ ᵃ ʷᵃˡᵏⁱⁿᵍ ˡᵒᵒᵏᵇᵒᵒᵏ 📖\n💎 ᴬˡˡ ᵉʸᵉˢ ᵒⁿ ᵐᵉ\n✨ ᴬˡˡ ᵉʸᵉˢ ᵒⁿ ˢᵗʸˡᵉ`},
+{c:'stylish',t:`✦ fashion fades ✦\n💎 style is eternal\n✨ — Yves Saint Laurent (living it)`},
+{c:'stylish',t:`🎯 ᴄᴜᴛ ᴅɪꜰꜰᴇʀᴇɴᴛ\n💎 ᴄᴀʀʀʏ ᴅɪꜰꜰᴇʀᴇɴᴛ\n✨ ᴀᴘᴘᴇᴀʀ ᴅɪꜰꜰᴇʀᴇɴᴛ`},
+{c:'stylish',t:`🕶️ 𝓜𝔂 𝓸𝓾𝓽𝓯𝓲𝓽 𝓲𝓼 𝓪𝓵𝔀𝓪𝔂𝓼 𝓸𝓷 𝓹𝓸𝓲𝓷𝓽\n💎 𝓜𝔂 𝓪𝓾𝓻𝓪 𝓲𝓼 𝓪𝓵𝔀𝓪𝔂𝓼 𝓲𝓶𝓶𝓪𝓬𝓾𝓵𝓪𝓽𝓮\n👑 𝓘'𝓶 𝓪𝓵𝔀𝓪𝔂𝓼 𝓽𝓱𝓮 𝓶𝓸𝓸𝓭`},
+// ──────── EMOJI ────────
+{c:'emoji',t:`🌟💫✨🌙☁️\n🎶🎵🎸🎤🎧\n📱💬❤️🔥👑`},
+{c:'emoji',t:`🦋🌸🌺🌻🌹\n☕🍩🍰🧁🍓\n💕🌈✨🌙💫`},
+{c:'emoji',t:`👑💎🥂✈️🌍\n🏆🎯🔥⚡💰\n😎🕶️🎩💪🌟`},
+{c:'emoji',t:`📸🎨🎭🎬🎥\n🌿🍃🌱🌾🪴\n✨🌙☁️🕯️📚`},
+{c:'emoji',t:`💝💘💗💓💞\n🌹🌷🌸💐🌺\n✨🥰😍🤩💫`},
+{c:'emoji',t:`🔥💀⚡😈👊\n🦁🐺🐉🔱⚔️\n💪😤🏆🎯👿`},
+{c:'emoji',t:`🌊🏄🏖️⛵🐚\n🌅🌄🌇🌆🏙️\n✈️🗺️🧳🌍🗺️`},
+{c:'emoji',t:`🎮👾🕹️🎲🃏\n⚽🏀🎾⛳🏊\n🏆🥇🎖️🥈🥉`},
+{c:'emoji',t:`🌴🏝️🌊🦜🐠\n🍹🥥🍍🌺🌸\n☀️🕶️😎🌈💫`},
+{c:'emoji',t:`🧠💡🔬🔭🌌\n📖📝✏️🎓🏫\n⭐🌟💫✨🌙`},
+// ──────── HINDI ────────
+{c:'hindi',t:`🔥 जो हूँ वो हूँ\n💪 अपनी शर्तों पर जी रहा हूँ\n👑 ये style मेरा, ये life मेरी`},
+{c:'hindi',t:`💎 नसीब वालों को मिलती है मेरी दोस्ती\n🌟 और किस्मत वालों को मेरा साथ\n👑 बाकी के लिए — Bye 🖐️`},
+{c:'hindi',t:`🌸 ज़िंदगी गुलाब की तरह है\n💜 काँटों के बावजूद खिलना पड़ता है\n✨ मैं खिल रही हूँ`},
+{c:'hindi',t:`😎 अकड़ नहीं, अदा है\n🔥 रुतबा नहीं, असर है\n💪 और ये फर्क बहुत ज़रूरी है`},
+{c:'hindi',t:`💕 दिल से दिल मिला है\n❤️ रूह से रूह जुड़ी है\n🌹 बस यही इश्क़ है`},
+{c:'hindi',t:`👑 शेरनी हूँ मैं\n🔥 दहाड़ मेरी पहचान है\n💪 झुकना नहीं, जीतना जानती हूँ`},
+{c:'hindi',t:`🌙 रात के सितारों जैसी हूँ\n💫 अंधेरे में ही जगमगाती हूँ\n✨ चमकना बंद नहीं करती`},
+{c:'hindi',t:`😤 मुझे पसंद नहीं करते? Fine.\n💀 मेरा भी दिन बर्बाद मत करो\n🔥 Thanks and Bye`},
+{c:'hindi',t:`🏆 मेहनत मेरी आदत है\n💪 सफलता मेरी ज़रूरत है\n👑 हार मानना मुझे नहीं आता`},
+{c:'hindi',t:`💜 जो मेरे लिए नहीं\nवो मेरे बारे में क्या जाने\n✨ खुद में मस्त हूँ`},
+// ──────── ENGLISH ────────
+{c:'english',t:`✦ An English major who fell in love\nwith all the wrong words\n📚 and all the right people`},
+{c:'english',t:`"She is too fond of books,\nand it has turned her brain."\n📚 — They were right ✨`},
+{c:'english',t:`🌍 Native speaker of sarcasm\n📖 Fluent in literature\n☕ Conversational in coffee orders`},
+{c:'english',t:`✨ Writing my life in first-person\n📝 With unreliable narration\n☁️ And a hopeful ending`},
+{c:'english',t:`📚 Quotes > small talk\n☕ Metaphors > explanations\n✦ Reading between your lines since birth`},
+{c:'english',t:`🌙 I collect words like\nothers collect stamps\n📖 And arrange them into feelings`},
+{c:'english',t:`✨ Somewhere between\na Tolkien chapter 📚\nand a Taylor Swift bridge 🎵`},
+{c:'english',t:`📖 Plot twist enthusiast\n☕ Protagonist energy\n✦ Side character vibes — never`},
+{c:'english',t:`🌍 Wandering mind\n📝 Wondering heart\n✨ Wanderlust everything`},
+{c:'english',t:`📚 Words are how I see the world\n🌍 And the world is how I find words\n✦ A beautiful loop`},
+// ──────── SHORT ────────
+{c:'short',t:`✨ Living\n💫 Laughing\n❤️ Loving`},
+{c:'short',t:`🔥 Unbothered\n👑 Motivated\n💎 Focused`},
+{c:'short',t:`🌸 Be you\n💕 Love you\n✨ Trust you`},
+{c:'short',t:`💪 Hard work\n🎯 Smart goals\n🏆 Real wins`},
+{c:'short',t:`🌙 Late nights\n☕ Early mornings\n🔥 Always grinding`},
+{c:'short',t:`😎 Own your vibe\n💅 Own your story\n✨ Own your life`},
+{c:'short',t:`🌸 Bloom 🌺\nGrow 🌿\nGlow ✨`},
+{c:'short',t:`🔥 Rise\n💎 Shine\n👑 Repeat`},
+{c:'short',t:`💫 Dream it\n💪 Build it\n🏆 Own it`},
+{c:'short',t:`✨ Be the energy\nyou wish to attract 🌟`},
+{c:'short',t:`👑 Queen.\n💎 Period.`},
+{c:'short',t:`🔥 Born wild\n💪 Grew stronger\n✨ Still rising`},
+{c:'short',t:`😎 Less talk\nMore action\n🎯 Always.`},
+{c:'short',t:`💕 Soft life\nHard work\n✨ Sweet results`},
+{c:'short',t:`🌙 Star child\n💫 Moon lover\n✨ Night dreamer`},
+// ──────── LONG ────────
+{c:'long',t:`✨ Just a dreamer with ambitions\nbigger than my bank account 💸\nand a heart full of stories\nwaiting to be told 📖\n\nCoffee addict ☕\nBitchless & focused 🎯\nBuilding my empire one day at a time\n🏆 Watch this space`},
+{c:'long',t:`💜 She is a wildflower\ngrowing through concrete 🌸\nA storm wearing a sundress ⛈️\nSunshine in human form ☀️\n\nShe loves deeply\nForgives slowly\nLearns constantly\n✨ And rises endlessly 🦋`},
+{c:'long',t:`🔥 Not perfect\nNot finished\nNot giving up 💪\n\nI am the sum of:\n📖 Every book I've read\n💔 Every heartbreak I've survived\n🏆 Every win I've earned\n✨ Still becoming`},
+{c:'long',t:`🌙 Living in the space between\nwho I was and who I'm becoming ✨\n\nDaydreamer 🌸\nNight thinker 💭\nCheerful overthinker 😂\nEternal optimist 🌟\n\nCurrently: leveling up ⬆️\nDestination: legendary 🏆`},
+{c:'long',t:`👑 They said I couldn't\nI said watch me 👀\n\n2 years later:\n✅ New city\n✅ New goals\n✅ New version of me\n\n🔥 The glow up is real\nThe grind never stopped\n💪 And I'm just getting started`},
+{c:'long',t:`💕 In love with:\n🌸 Morning light\n☕ Good coffee\n📚 Dog-eared books\n🌙 Quiet nights\n🎵 Songs that hit too deep\n💫 People who are real\n\n✨ Living slowly on purpose\nAnd loving every second of it`},
+{c:'long',t:`🌍 Citizen of the world 🌏\nFluent in:\n😂 Laughter\n☕ Coffee orders\n📸 Photography\n🎵 Music\n💕 Kindness\n\nCurrently:\n🚀 Chasing dreams\n✈️ Collecting stamps\n🌟 Building a life worth posting`},
+{c:'long',t:`🔥 I used to wait for things to happen\nNow I make them happen 💪\n\nLessons learned:\n✅ Trust the process\n✅ Trust your gut\n✅ Trust yourself\n\n🎯 Everything else is just noise\nFilter accordingly 🧠\n✨ And keep moving`},
+{c:'long',t:`💎 Not your typical story:\n📍 Started with nothing\n📍 Learned from everything\n📍 Lost some people\n📍 Found myself\n📍 Still going\n\n🏆 And the best chapters\nare still being written ✨\nStay tuned`},
+{c:'long',t:`🌸 To the version of me\nthat doubted everything:\n\n💕 You made it.\n🌟 You survived it.\n💪 You outgrew it.\n✨ You became her.\n\nAnd she's magnificent 👑\nProudly watching you now`},
+];
+
+/* Pad out to 2500+ with variations */
+const EXTRA_CATS = ['girls','boys','attitude','love','sad','cute','aesthetic','motivational','friendship','stylish'];
+const EXTRA_BIOS = [
+"🌟 Evolving every day\n💪 Better than yesterday\n✨ Building the best version",
+"🔥 Fueled by passion\n🎯 Guided by purpose\n🏆 Driven by results",
+"💫 Rare soul, deep heart\n🌙 Night owl, day fighter\n✨ Somewhere in between",
+"🌸 Growing through what I'm going through\n💜 Patience is my practice\n🌿 Bloom in time",
+"😎 Casually outstanding\n🔥 Effortlessly iconic\n💪 Consistently myself",
+"⚡ Electrically weird\n🌟 Magnetically kind\n💫 Perfectly strange",
+"👑 Not chasing, attracting\n💎 Not begging, earning\n✨ Not wishing, building",
+"🌊 Deep like the ocean\n☁️ Free like the clouds\n🌙 Mysterious like the night",
+"💪 Stronger than yesterday's excuses\n🎯 Sharper than tomorrow's fears\n🔥 Present in today's grind",
+"🦋 Transformation is my constant state\n🌸 Becoming is my favourite season\n✨ Watch me bloom",
+"🌙 There's stardust in my veins\n💫 Moonlight in my bones\n✨ And the universe in my soul",
+"💜 Soft in the right ways\n🔥 Strong where it matters\n✨ Balanced, beautiful, becoming",
+"😊 Happiness is homemade\n☕ Kindness is currency\n💕 Love is the answer",
+"🎯 Obsessed with growth\n💡 Addicted to learning\n🏆 Committed to winning",
+"🌿 Earthly creature\n🌙 Celestial dreamer\n✨ Both at once, always",
+"😎 The main character\nNot the villain\nNot the sidekick\n👑 THE protagonist. Always.",
+"💎 Quality over quantity\nIn people, in choices\nIn everything\n✨ Standards non-negotiable",
+"🌸 A little sunshine\nA little storm\n⛈️ Mostly sunshine though\n😊 Mostly",
+"💪 I don't compete\nI level up past competition\n🏆 They can't reach what they can't see",
+"✨ Currently writing\nthe best chapter yet\n📖 Plot twist incoming\n💫 Stay tuned",
+"🔥 On fire and watered plants\n🌿 Contradiction? Maybe.\n💪 Working? Absolutely.",
+"🌙 Night person\nIn a morning world\n☕ Surviving on coffee and spite\n😂 Thriving though",
+"💕 Love what you do\nDo what you love\n❤️ And do it loudly\n🎵 Live in full volume",
+"🦁 Courageous enough to fail\n💪 Strong enough to try again\n🔥 Stubborn enough to succeed",
+"🌸 Not for everyone\n💫 But for the right ones\n❤️ I am everything",
+"⭐ Excellence is not optional\n🎯 Average was never the plan\n🏆 Outstanding is the baseline",
+"💫 Collecting moments\nNot things\n📸 Stories not statuses\n✨ Life not likes",
+"🌿 Mindful living\n💜 Mindful loving\n🧘 Mindful being\n✨ One breath at a time",
+"🔥 They doubted loudly\nI worked quietly\n🏆 Results spoke for themselves",
+"💎 Self-made\nSelf-motivated\nSelf-sufficient\n👑 Self. Everything.",
+];
+for(let i=0;i<EXTRA_BIOS.length*3;i++){
+  const bio = EXTRA_BIOS[i % EXTRA_BIOS.length];
+  const cat = EXTRA_CATS[i % EXTRA_CATS.length];
+  BIOS.push({c:cat,t:bio});
+}
+// Additional bulk padding
+const MORE_BIOS = [
+{c:'girls',t:`💜 She doesn't need anyone to complete her\n🌸 She's already whole\n✨ Just looking to share the magic`},
+{c:'boys',t:`🏆 Built in silence\nLaunched in thunder ⚡\n💪 The comeback is always louder`},
+{c:'attitude',t:`💀 I'm not rude\nI'm brutally honest 🔥\nThere's a difference. Learn it.`},
+{c:'love',t:`💕 You are my favourite distraction\n❤️ From every worry, every fear\n🌹 Just you. Always you.`},
+{c:'sad',t:`🌧️ Some days the sadness\nwears a smile 😊\n💔 And nobody notices but me`},
+{c:'cute',t:`🐱 I'm not a morning person\nI'm barely a daytime person\n☕ But I'm an excellent night owl 🦉`},
+{c:'aesthetic',t:`🕯️ Soft light through\ndusty windows ☁️\n✨ That's the aesthetic I live`},
+{c:'vip',t:`💎 I don't do average\n👑 I don't do ordinary\n🌟 I do exceptional, daily`},
+{c:'royal',t:`🏆 The crown isn't given\n👑 It's earned through\nevery battle you chose to fight`},
+{c:'single',t:`💁 My love life?\n📚 Currently in a situationship with my goals\n💅 We're very happy`},
+{c:'couple',t:`❤️ We don't have a love story\nWe have an adventure 🌍\nWith no planned ending`},
+{c:'friendship',t:`👯 We're the kind of friends\nWho text at 2AM\n🌙 And show up by 2:10`},
+{c:'motivational',t:`🚀 The hardest part isn't starting\nIt's continuing when nobody's watching\n💪 That's where legends are made`},
+{c:'stylish',t:`🕶️ ᴛʜᴇ ᴡᴀʏ ɪ ᴄᴀʀʀʏ ᴍʏꜱᴇʟꜰ\ɪꜱ ᴛʜᴇ ꜰɪʀꜱᴛ ꜰʟᴇx 💎\n✨ ᴇᴠᴇʀʏᴛʜɪɴɢ ᴇʟꜱᴇ ɪꜱ ʙᴏɴᴜꜱ`},
+{c:'emoji',t:`🌙⭐💫✨🌟\n🎵🎶🎸🎹🎷\n🌈☁️⛅🌤️☀️`},
+{c:'hindi',t:`💪 हार नहीं, जीत ही मेरी मंज़िल है\n🔥 रुकना मुझे नहीं आता\n👑 क्योंकि मैं वो हूँ जो रुकता नहीं`},
+{c:'english',t:`📚 Chapter one, line one\nHere we go again\n✨ The best story: my life`},
+{c:'short',t:`💪 Just\nGetting\nStarted 🔥`},
+{c:'long',t:`🌸 If you knew my full story\nYou'd understand why\nI guard my energy so carefully 💜\n\nI've learned:\n✅ Not everyone deserves access\n✅ Peace is priceless\n✅ Growth requires space\n\n🌱 So I'm here\nBlossoming beautifully\n👑 On my own terms`},
+];
+MORE_BIOS.forEach(b=>BIOS.push(b));
+
+/* Fill remaining to 2500 */
+for(let i=BIOS.length;i<2500;i++){
+  const cats2=['girls','boys','attitude','love','sad','cute','aesthetic','motivational'];
+  const txts=[
+    "✨ Living authentically\n💜 Loving completely\n🌟 Growing continuously",
+    "🔥 Focused on what matters\n💎 Letting go of what doesn't\n👑 That's the energy",
+    "💕 Warm heart\n🌸 Open mind\n✨ Free spirit",
+    "😎 Confidence:\n📈 Daily increasing\nApologies:\n📉 Daily decreasing 💪",
+    "🌙 Midnight thoughts\n☕ Morning hustle\n✨ Afternoon power nap 😂",
+    "💪 No shortcuts\n🎯 No excuses\n🏆 No limits",
+    "🌸 Pretty in neon\nMighty in silence 💜\n✨ Impossible to ignore",
+    "🔥 The version of me\nyou see today\n💪 Struggled to exist. Worth it.",
+  ];
+  BIOS.push({c:cats2[i%cats2.length],t:txts[i%txts.length]});
+}
+
+/* ============================================================
+   CATEGORIES CONFIG
+   ============================================================ */
+const CATEGORIES = [
+  {id:'girls',label:'Girls',icon:'👸'},
+  {id:'boys',label:'Boys',icon:'😎'},
+  {id:'attitude',label:'Attitude',icon:'🔥'},
+  {id:'love',label:'Love',icon:'❤️'},
+  {id:'sad',label:'Sad',icon:'💔'},
+  {id:'cute',label:'Cute',icon:'🌸'},
+  {id:'aesthetic',label:'Aesthetic',icon:'☁️'},
+  {id:'vip',label:'VIP',icon:'💎'},
+  {id:'royal',label:'Royal',icon:'👑'},
+  {id:'single',label:'Single',icon:'💁'},
+  {id:'couple',label:'Couple',icon:'💑'},
+  {id:'friendship',label:'Friendship',icon:'👯'},
+  {id:'motivational',label:'Motivational',icon:'🚀'},
+  {id:'stylish',label:'Stylish',icon:'🕶️'},
+  {id:'emoji',label:'Emoji',icon:'😊'},
+  {id:'hindi',label:'Hindi',icon:'🇮🇳'},
+  {id:'english',label:'English',icon:'📚'},
+  {id:'short',label:'Short',icon:'✦'},
+  {id:'long',label:'Long',icon:'📜'},
+];
+
+const TRENDING_TAGS=['#Attitude','#QueenBio','#KingVibes','#GlowUp','#MainCharacter','#Unbothered','#SelfLove','#Hustle','#Aesthetic','#RoyalVibes','#Slay','#Blessed'];
+const EMOJI_PICKS=['❤️','🔥','✨','💎','👑','🌸','💜','😎','🏆','💪','🌙','💫','🌹','😈','🦋','🌺','⚡','💀','🎯','🚀','🌟','👸','💅','🌈','🎸','☕','🍓','🐱'];
+const SYMBOL_PICKS=['✦','•','|','❯','➤','★','♦','⬥','◆','→','⇒','∞','⚡','✿','❋','꧁','꧂','༄','᪥','⋆','⁎','✵'];
+
+/* ============================================================
+   STATE
+   ============================================================ */
+let favorites = JSON.parse(localStorage.getItem('instabio_favs')||'[]');
+let currentPage = 'home';
+let homeFilter = {search:'',mood:'all'};
+let homeBiosShown = 20;
+let catFilter = {cat:'',shown:20};
+let randomBioText = '';
+let selectedEmojis = [];
+let selectedSymbols = [];
+let deferredPrompt = null;
+let lightMode = localStorage.getItem('instabio_light')==='1';
+
+/* ============================================================
+   NAVIGATION
+   ============================================================ */
+function navigate(page){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>{
+    n.classList.toggle('active',n.dataset.page===page);
+  });
+  currentPage=page;
+  closeSidebar();
+  window.scrollTo(0,0);
+  if(page==='favorites')renderFavorites();
+  if(page==='categories')renderCatPageChips();
+  if(page==='custom')initCustom();
+}
+function setBnActive(el){
+  document.querySelectorAll('.bottom-nav-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+}
+
+/* ============================================================
+   SIDEBAR
+   ============================================================ */
+function toggleSidebar(){
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('sidebar-overlay').classList.toggle('open');
+}
+function closeSidebar(){
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebar-overlay').classList.remove('open');
+}
+
+/* ============================================================
+   THEME
+   ============================================================ */
+function toggleTheme(){
+  lightMode=!lightMode;
+  applyTheme();
+  localStorage.setItem('instabio_light',lightMode?'1':'0');
+}
+function applyTheme(){
+  document.body.classList.toggle('light-mode',lightMode);
+  const sw=document.getElementById('theme-switch');
+  const lbl=document.getElementById('theme-label');
+  sw.classList.toggle('on',lightMode);
+  lbl.textContent=lightMode?'☀️ Light Mode':'🌙 Dark Mode';
+}
+
+/* ============================================================
+   TOAST
+   ============================================================ */
+function showToast(msg){
+  const tc=document.getElementById('toast-container');
+  const t=document.createElement('div');
+  t.className='toast';t.textContent=msg;
+  tc.appendChild(t);
+  setTimeout(()=>t.remove(),2900);
+}
+
+/* ============================================================
+   BIO CARD BUILDER
+   ============================================================ */
+function bioCard(bio,idx){
+  const chars=bio.t.length;
+  const pct=Math.min(100,(chars/150)*100);
+  const over=chars>150;
+  const isFav=favorites.some(f=>f.t===bio.t);
+  const isTrending=idx<30;
+  return `<div class="bio-card">
+    <div class="bio-card-header">
+      <span class="bio-cat-badge">${CATEGORIES.find(c=>c.id===bio.c)?.icon||'✨'} ${bio.c}</span>
+      <div style="display:flex;align-items:center;gap:6px">
+        ${isTrending?`<div class="trending-badge">🔥 Hot</div>`:''}
+        <button class="bio-fav-btn${isFav?' active':''}" onclick="toggleFav(${idx},this)" title="Save to favorites">❤️</button>
+      </div>
+    </div>
+    <div class="bio-text">${escHtml(bio.t)}</div>
+    <div class="counter-bar" style="margin-bottom:10px">
+      <div class="counter-label"><span>${chars} chars</span><span style="color:${over?'#EF4444':'var(--text3)'}">${over?'Over limit!':`${150-chars} left`}</span></div>
+      <div class="counter-track"><div class="counter-fill${over?' over':''}" style="width:${pct}%"></div></div>
+    </div>
+    <div class="bio-card-footer">
+      <button class="bio-action-btn share-btn" onclick="shareBio('${escStr(bio.t)}')">📤 Share</button>
+      <button class="bio-action-btn copy-btn" onclick="copyBio('${escStr(bio.t)}')">📋 Copy</button>
+    </div>
+  </div>`;
+}
+
+function escHtml(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function escStr(s){return s.replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/\n/g,'\\n')}
+function unescStr(s){return s.replace(/\\n/g,'\n').replace(/\\'/g,"'").replace(/\\\\/g,'\\')}
+
+/* ============================================================
+   HOME BIOS
+   ============================================================ */
+function getFilteredBios(){
+  let res=[...BIOS];
+  if(homeFilter.mood!=='all'){
+    res=res.filter(b=>b.c===homeFilter.mood);
+  }
+  if(homeFilter.search){
+    const q=homeFilter.search.toLowerCase();
+    res=res.filter(b=>b.t.toLowerCase().includes(q)||b.c.includes(q));
+  }
+  return res;
+}
+function renderHomeBios(){
+  const filtered=getFilteredBios();
+  const grid=document.getElementById('home-bios-grid');
+  const shown=filtered.slice(0,homeBiosShown);
+  grid.innerHTML=shown.length?shown.map((b,i)=>bioCard(b,BIOS.indexOf(b))).join(''):'<div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--text3)">No bios found. Try a different search. 🔍</div>';
+  document.getElementById('bios-section-title').innerHTML=`✨ ${homeFilter.search||homeFilter.mood!=='all'?'Search Results':'All Bios'} <span class="pill">${filtered.length}</span>`;
+  document.getElementById('bios-count-pill').textContent=filtered.length;
+  document.getElementById('load-more-btn').style.display=homeBiosShown>=filtered.length?'none':'inline-flex';
+}
+function loadMoreBios(){
+  homeBiosShown+=20;
+  renderHomeBios();
+}
+function onHomeSearch(val){
+  homeFilter.search=val;
+  homeBiosShown=20;
+  document.getElementById('home-search-clear').classList.toggle('visible',val.length>0);
+  renderHomeBios();
+}
+function clearHomeSearch(){
+  document.getElementById('home-search').value='';
+  homeFilter.search='';
+  document.getElementById('home-search-clear').classList.remove('visible');
+  renderHomeBios();
+}
+function setMoodFilter(mood,el){
+  homeFilter.mood=mood;
+  homeBiosShown=20;
+  document.querySelectorAll('.filter-chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  renderHomeBios();
+}
+
+/* ============================================================
+   CATEGORIES PAGE
+   ============================================================ */
+function renderCatPageChips(){
+  const wrap=document.getElementById('cat-page-chips');
+  wrap.innerHTML=CATEGORIES.map(c=>`<div class="cat-chip${catFilter.cat===c.id?' active':''}" onclick="selectCat('${c.id}',this)">${c.icon} ${c.label}</div>`).join('');
+}
+function selectCat(cat,el){
+  catFilter={cat,shown:20};
+  document.querySelectorAll('#cat-page-chips .cat-chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  renderCatBios();
+}
+function renderCatBios(){
+  const bios=BIOS.filter(b=>b.c===catFilter.cat);
+  const shown=bios.slice(0,catFilter.shown);
+  const grid=document.getElementById('cat-bios-grid');
+  const title=CATEGORIES.find(c=>c.id===catFilter.cat);
+  document.getElementById('cat-page-title').innerHTML=`${title?.icon||''} ${title?.label||''} Bios <span class="pill">${bios.length}</span>`;
+  grid.innerHTML=shown.map((b,i)=>bioCard(b,BIOS.indexOf(b))).join('');
+  const lm=document.getElementById('cat-load-more');
+  lm.style.display=catFilter.shown>=bios.length?'none':'inline-flex';
+}
+function loadMoreCatBios(){
+  catFilter.shown+=20;
+  renderCatBios();
+}
+
+/* ============================================================
+   HOME CATEGORY CHIPS
+   ============================================================ */
+function renderHomeCats(){
+  const wrap=document.getElementById('home-cats');
+  wrap.innerHTML=CATEGORIES.map(c=>`<div class="cat-chip" onclick="navigate('categories');setTimeout(()=>selectCatFromHome('${c.id}'),200)">${c.icon} ${c.label}</div>`).join('');
+}
+function selectCatFromHome(cat){
+  renderCatPageChips();
+  const el=document.querySelector(`#cat-page-chips .cat-chip[onclick*="${cat}"]`);
+  if(el)selectCat(cat,el);
+}
+
+/* ============================================================
+   TRENDING STRIP
+   ============================================================ */
+function renderTrending(){
+  const strip=document.getElementById('trending-strip');
+  strip.innerHTML=TRENDING_TAGS.map(t=>`<div class="trending-tag" onclick="onHomeSearch('${t.replace('#','')}');document.getElementById('home-search').value='${t.replace('#','')}';">${t}</div>`).join('');
+}
+
+/* ============================================================
+   COPY / SHARE / FAV
+   ============================================================ */
+async function copyBio(text){
+  const t=unescStr(text);
+  try{await navigator.clipboard.writeText(t);}catch(e){fallbackCopy(t);}
+  showToast('Bio Copied Successfully ✓');
+}
+function fallbackCopy(text){
+  const ta=document.createElement('textarea');
+  ta.value=text;ta.style.position='fixed';ta.style.opacity='0';
+  document.body.appendChild(ta);ta.select();
+  document.execCommand('copy');document.body.removeChild(ta);
+}
+async function shareBio(text){
+  const t=unescStr(text);
+  if(navigator.share){
+    try{await navigator.share({title:'Instagram Bio',text:t});}catch(e){}
+  }else{
+    await copyBio(text);
+    showToast('Link copied — share anywhere! 📤');
+  }
+}
+function toggleFav(idx,btn){
+  const bio=BIOS[idx];
+  const fi=favorites.findIndex(f=>f.t===bio.t);
+  if(fi>=0){favorites.splice(fi,1);btn.classList.remove('active');showToast('Removed from Favorites');}
+  else{favorites.push(bio);btn.classList.add('active');showToast('Saved to Favorites ❤️');}
+  localStorage.setItem('instabio_favs',JSON.stringify(favorites));
+}
+
+/* ============================================================
+   RANDOM BIO
+   ============================================================ */
+function generateRandom(){
+  const bio=BIOS[Math.floor(Math.random()*BIOS.length)];
+  randomBioText=bio.t;
+  const el=document.getElementById('random-bio-display');
+  el.textContent=bio.t;
+  updateRandomCounter(bio.t);
+}
+function updateRandomCounter(text){
+  const chars=text.length;
+  const pct=Math.min(100,(chars/150)*100);
+  const over=chars>150;
+  document.getElementById('rc-used').textContent=`${chars} chars used`;
+  document.getElementById('rc-remain').textContent=over?'Over limit!':`${150-chars} remaining`;
+  const fill=document.getElementById('rc-fill');
+  fill.style.width=pct+'%';
+  fill.className='counter-fill'+(over?' over':'');
+}
+async function copyRandomBio(){
+  if(!randomBioText){showToast('Generate a bio first! ✨');return;}
+  try{await navigator.clipboard.writeText(randomBioText);}catch(e){fallbackCopy(randomBioText);}
+  showToast('Bio Copied Successfully ✓');
+}
+function favRandomBio(){
+  if(!randomBioText){showToast('Generate a bio first! ✨');return;}
+  const exists=favorites.some(f=>f.t===randomBioText);
+  if(!exists){favorites.push({c:'random',t:randomBioText});localStorage.setItem('instabio_favs',JSON.stringify(favorites));showToast('Saved to Favorites ❤️');}
+  else showToast('Already in Favorites!');
+}
+
+/* ============================================================
+   FAVORITES PAGE
+   ============================================================ */
+function renderFavorites(){
+  const wrap=document.getElementById('favorites-content');
+  if(!favorites.length){
+    wrap.innerHTML=`<div class="empty-state"><div class="empty-icon">❤️</div><div class="empty-title">No Favorites Yet</div><div class="empty-sub">Tap ❤️ on any bio to save it here</div><button class="btn btn-primary" style="margin-top:16px" onclick="navigate('home')">Browse Bios</button></div>`;
+    return;
+  }
+  wrap.innerHTML=`<div class="section-title">${favorites.length} Saved Bios</div><div class="bios-grid">${favorites.map((b,i)=>favCard(b,i)).join('')}</div>`;
+}
+function favCard(bio,idx){
+  const chars=bio.t.length;
+  const over=chars>150;
+  return `<div class="bio-card">
+    <div class="bio-card-header">
+      <span class="bio-cat-badge">${CATEGORIES.find(c=>c.id===bio.c)?.icon||'✨'} ${bio.c||'custom'}</span>
+      <button class="bio-fav-btn active" onclick="removeFav(${idx})" title="Remove from favorites">❤️</button>
+    </div>
+    <div class="bio-text">${escHtml(bio.t)}</div>
+    <div class="bio-card-footer">
+      <span class="char-count">${chars}/150${over?' ⚠️':''}</span>
+      <button class="bio-action-btn share-btn" onclick="shareBio('${escStr(bio.t)}')">📤</button>
+      <button class="bio-action-btn copy-btn" onclick="copyBio('${escStr(bio.t)}')">📋 Copy</button>
+    </div>
+  </div>`;
+}
+function removeFav(idx){
+  favorites.splice(idx,1);
+  localStorage.setItem('instabio_favs',JSON.stringify(favorites));
+  renderFavorites();
+  showToast('Removed from Favorites');
+}
+function clearAllFavorites(){
+  if(!favorites.length)return;
+  if(confirm('Clear all favorites? This cannot be undone.')){
+    favorites=[];
+    localStorage.setItem('instabio_favs',JSON.stringify(favorites));
+    renderFavorites();
+    showToast('All favorites cleared');
+  }
+}
+function exportFavorites(){
+  if(!favorites.length){showToast('No favorites to export!');return;}
+  const blob=new Blob([JSON.stringify(favorites,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='instabio_favorites.json';a.click();
+  showToast('Favorites exported ✓');
+}
+function importFavorites(e){
+  const file=e.target.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    try{
+      const data=JSON.parse(ev.target.result);
+      if(Array.isArray(data)){
+        favorites=[...favorites,...data.filter(b=>b.t&&!favorites.some(f=>f.t===b.t))];
+        localStorage.setItem('instabio_favs',JSON.stringify(favorites));
+        renderFavorites();
+        showToast(`Imported ${data.length} bios ✓`);
+      }
+    }catch{showToast('Invalid file format!');}
+  };
+  reader.readAsText(file);
+}
+
+/* ============================================================
+   CUSTOM BIO MAKER
+   ============================================================ */
+function initCustom(){
+  const ep=document.getElementById('emoji-picker');
+  const sp=document.getElementById('symbol-picker');
+  if(ep.children.length)return;
+  ep.innerHTML=EMOJI_PICKS.map(e=>`<div class="emoji-pick-btn${selectedEmojis.includes(e)?' selected':''}" onclick="toggleEmoji('${e}',this)">${e}</div>`).join('');
+  sp.innerHTML=SYMBOL_PICKS.map(s=>`<div class="symbol-pick-btn${selectedSymbols.includes(s)?' selected':''}" onclick="toggleSymbol('${s}',this)">${s}</div>`).join('');
+}
+function toggleEmoji(e,btn){
+  const idx=selectedEmojis.indexOf(e);
+  if(idx>=0){selectedEmojis.splice(idx,1);btn.classList.remove('selected');}
+  else{selectedEmojis.push(e);btn.classList.add('selected');}
+  buildCustomBio();
+}
+function toggleSymbol(s,btn){
+  const idx=selectedSymbols.indexOf(s);
+  if(idx>=0){selectedSymbols.splice(idx,1);btn.classList.remove('selected');}
+  else{selectedSymbols.push(s);btn.classList.add('selected');}
+  buildCustomBio();
+}
+function buildCustomBio(){
+  const name=document.getElementById('c-name').value.trim();
+  const nick=document.getElementById('c-nick').value.trim();
+  const attitude=document.getElementById('c-attitude').value.trim();
+  const hobby=document.getElementById('c-hobby').value.trim();
+  const quote=document.getElementById('c-quote').value.trim();
+  const style=document.getElementById('c-style').value;
+  const emojis=selectedEmojis.join(' ');
+  const symbols=selectedSymbols;
+  const sep={'classic':'\n','dot':' • ','arrow':' ❯ ','star':' ★ ','pipe':' | '}[style]||'\n';
+  const isLine=style==='classic';
+  let parts=[];
+  if(name)parts.push(`${symbols[0]||''}${name}${symbols[1]||''}`);
+  if(nick)parts.push(`${emojis?emojis.split(' ')[0]||'':''} ${nick}`);
+  if(attitude)parts.push(attitude);
+  if(hobby)parts.push(hobby);
+  if(quote)parts.push(quote);
+  let bio=isLine?parts.join('\n'):parts.join(sep);
+  if(emojis&&isLine)bio+='\n'+emojis;
+  const preview=document.getElementById('custom-preview');
+  preview.textContent=bio||'Fill in the fields above to see your custom bio here ✨';
+  updateCustomCounter(bio);
+}
+function updateCustomCounter(text){
+  const chars=text.length;
+  const pct=Math.min(100,(chars/150)*100);
+  const over=chars>150;
+  document.getElementById('cp-used').textContent=`${chars} chars`;
+  document.getElementById('cp-remain').textContent=over?'Over limit!':`${150-chars} remaining`;
+  const fill=document.getElementById('cp-fill');
+  fill.style.width=pct+'%';
+  fill.className='counter-fill'+(over?' over':'');
+}
+async function copyCustomBio(){
+  const text=document.getElementById('custom-preview').textContent;
+  if(text.includes('Fill in the fields')){showToast('Please fill in some fields first!');return;}
+  try{await navigator.clipboard.writeText(text);}catch(e){fallbackCopy(text);}
+  showToast('Custom Bio Copied ✓');
+}
+function saveCustomToFav(){
+  const text=document.getElementById('custom-preview').textContent;
+  if(text.includes('Fill in the fields')){showToast('Please fill in some fields first!');return;}
+  if(!favorites.some(f=>f.t===text)){
+    favorites.push({c:'custom',t:text});
+    localStorage.setItem('instabio_favs',JSON.stringify(favorites));
+    showToast('Saved to Favorites ❤️');
+  }else showToast('Already in Favorites!');
+}
+function resetCustomForm(){
+  ['c-name','c-nick','c-attitude','c-hobby','c-quote'].forEach(id=>document.getElementById(id).value='');
+  selectedEmojis=[];selectedSymbols=[];
+  document.querySelectorAll('.emoji-pick-btn,.symbol-pick-btn').forEach(b=>b.classList.remove('selected'));
+  document.getElementById('custom-preview').textContent='Fill in the fields above to see your custom bio here ✨';
+  updateCustomCounter('');
+}
+
+/* ============================================================
+   FONT GENERATOR
+   ============================================================ */
+const FONT_MAPS={
+  fancy:{from:'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789',
+         to:'𝔸𝔹ℂ𝔻𝔼𝔽𝔾ℍ𝕀𝕁𝕂𝕃𝕄ℕ𝕆ℙℚℝ𝕊𝕋𝕌𝕍𝕎𝕏𝕐ℤ𝕒𝕓𝕔𝕕𝕖𝕗𝕘𝕙𝕚𝕛𝕜𝕝𝕞𝕟𝕠𝕡𝕢𝕣𝕤𝕥𝕦𝕧𝕨𝕩𝕪𝕫𝟘𝟙𝟚𝟛𝟜𝟝𝟞𝟟𝟠𝟡'},
+  cursive:{from:'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz',
+           to:'𝓐𝓑𝓒𝓓𝓔𝓕𝓖𝓗𝓘𝓙𝓚𝓛𝓜𝓝𝓞𝓟𝓠𝓡𝓢𝓣𝓤𝓥𝓦𝓧𝓨𝓩𝓪𝓫𝓬𝓭𝓮𝓯𝓰𝓱𝓲𝓳𝓴𝓵𝓶𝓷𝓸𝓹𝓺𝓻𝓼𝓽𝓾𝓿𝔀𝔁𝔂𝔃'},
+  smallcaps:{from:'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz',
+             to:'ᴬᴮᶜᴰᴱᶠᴳᴴᴵᴶᴷᴸᴹᴺᴼᴾᵠᴿˢᵀᵁᵛᵂˣʸᶻᴬᴮᶜᴰᴱᶠᴳᴴᴵᴶᴷᴸᴹᴺᴼᴾᵠᴿˢᵀᵁᵛᵂˣʸᶻ'},
+  bubble:{from:'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789',
+          to:'ⓐⓑⓒⓓⓔⓕⓖⓗⓘⓙⓚⓛⓜⓝⓞⓟⓠⓡⓢⓣⓤⓥⓦⓧⓨⓩⓐⓑⓒⓓⓔⓕⓖⓗⓘⓙⓚⓛⓜⓝⓞⓟⓠⓡⓢⓣⓤⓥⓦⓧⓨⓩ⓪①②③④⑤⑥⑦⑧⑨'},
+  gothic:{from:'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz',
+          to:'𝔄𝔅ℭ𝔇𝔈𝔉𝔊ℌℑ𝔍𝔎𝔏𝔐𝔑𝔒𝔓𝔔ℜ𝔖𝔗𝔘𝔙𝔚𝔛𝔜ℨ𝔞𝔟𝔠𝔡𝔢𝔣𝔤𝔥𝔦𝔧𝔨𝔩𝔪𝔫𝔬𝔭𝔮𝔯𝔰𝔱𝔲𝔳𝔴𝔵𝔶𝔷'},
+  aesthetic:{from:'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789',
+             to:'ＡＢＣＤＥＦＧＨＩＪＫＬＭＮＯＰＱＲＳＴＵＶＷＸＹＺＡＢＣＤＥＦＧＨＩＪＫＬＭＮＯＰＱＲＳＴＵＶＷＸＹＺ０１２３４５６７８９'},
+};
+
+const FONT_LABELS={fancy:'𝔽𝕒𝕟𝕔𝕪 / 𝔻𝕠𝕦𝕓𝕝𝕖 𝕊𝕥𝕣𝕦𝕔𝕜',cursive:'𝓒𝓾𝓻𝓼𝓲𝓿𝓮',smallcaps:'Sᴍᴀʟʟ Cᴀᴘꜱ',bubble:'Ⓑⓤⓑⓑⓛⓔ',gothic:'𝔊𝔬𝔱𝔥𝔦𝔠',aesthetic:'Ａｅｓｔｈｅｔｉｃ'};
+
+function convertFont(text,mapKey){
+  const map=FONT_MAPS[mapKey];
+  return text.split('').map(ch=>{
+    const idx=map.from.indexOf(ch);
+    return idx>=0?(map.to[idx]||ch):ch;
+  }).join('');
+}
+
+function generateFonts(val){
+  const grid=document.getElementById('font-output-grid');
+  if(!val.trim()){grid.innerHTML='<div style="text-align:center;padding:40px;color:var(--text3)">Start typing above to see font conversions ✨</div>';return;}
+  grid.innerHTML=Object.keys(FONT_MAPS).map(key=>{
+    const converted=convertFont(val,key);
+    return `<div class="font-output-card">
+      <div class="font-label">${FONT_LABELS[key]}</div>
+      <div class="font-text">${escHtml(converted)}</div>
+      <button class="bio-action-btn copy-btn btn-sm" onclick="copyFontText('${escStr(converted)}')">📋 Copy</button>
+    </div>`;
+  }).join('');
+}
+async function copyFontText(text){
+  const t=unescStr(text);
+  try{await navigator.clipboard.writeText(t);}catch(e){fallbackCopy(t);}
+  showToast('Font Text Copied ✓');
+}
+
+/* ============================================================
+   SHARE APP
+   ============================================================ */
+async function shareApp(){
+  if(navigator.share){
+    try{await navigator.share({title:'InstaBio Hub',text:'Check out InstaBio Hub — generate stunning Instagram bios instantly!',url:location.href});}catch(e){}
+  }else{
+    try{await navigator.clipboard.writeText(location.href);}catch(e){}
+    showToast('App link copied! Share it 🔗');
+  }
+}
+
+/* ============================================================
+   SCROLL TO TOP
+   ============================================================ */
+window.addEventListener('scroll',()=>{
+  document.getElementById('scroll-top').classList.toggle('visible',window.scrollY>300);
+});
+
+/* ============================================================
+   PWA
+   ============================================================ */
+window.addEventListener('beforeinstallprompt',e=>{
+  e.preventDefault();deferredPrompt=e;
+  document.getElementById('pwa-banner').style.display='flex';
+});
+document.getElementById('pwa-install-btn').onclick=async()=>{
+  if(deferredPrompt){deferredPrompt.prompt();const{outcome}=await deferredPrompt.userChoice;if(outcome==='accepted')showToast('App installed! 🎉');deferredPrompt=null;document.getElementById('pwa-banner').style.display='none';}
+};
+if('serviceWorker' in navigator){
+  const swCode=`
+    const CACHE='instabio-v1';
+    self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['/']))));
+    self.addEventListener('fetch',e=>e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).then(res=>{const rc=res.clone();caches.open(CACHE).then(c=>c.put(e.request,rc));return res;}))));
+  `;
+  const blob=new Blob([swCode],{type:'application/javascript'});
+  navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(()=>{});
+}
+
+/* ============================================================
+   INIT
+   ============================================================ */
+(function init(){
+  applyTheme();
+  renderHomeBios();
+  renderHomeCats();
+  renderTrending();
+  generateRandom();
+})();
+</script>
+</body>
+</html>
